@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import logging
 
-from graphrag_engine.common.artifacts import read_json, read_jsonl, write_json
+from graphrag_engine.common.artifacts import fingerprint_json, read_json, read_jsonl, write_json
 from graphrag_engine.common.models import ChunkRecord, DocumentRecord, EntityRecord, GraphLoadStats, RelationRecord
 from graphrag_engine.common.settings import Settings
 
@@ -160,6 +160,10 @@ class GraphLoader:
                         """,
                         rows=mentions,
                     )
+                    session.run(
+                        "MERGE (m:GraphRAGIndex {id: 'active'}) SET m.catalog_sha256 = $digest",
+                        digest=fingerprint_json(catalog),
+                    ).consume()
                 used_neo4j = True
                 notes.append("Loaded graph into Neo4j.")
             except Exception as exc:

@@ -28,7 +28,8 @@ graphrag-engine run-eval
 ## Production Readiness Notes
 
 - Change the default Neo4j password before any serious deployment
-- Set `GRAPH_RAG_API_KEY` if you want API-level protection
+- Set `GRAPH_RAG_ENV=production` and a strong `GRAPH_RAG_API_KEY` for API protection; production mode refuses to start without a key. Restrict network access and secure the dashboard separately.
+- API ingestion accepts only supported files within the configured `data/raw` directory; CLI ingestion can still accept other local paths.
 - Keep `data/` mounted as a volume so processed artifacts survive restarts
 - Use local mode for development and controlled demos
 - Use stronger external backends for higher-stakes final validation when keys are available
@@ -47,3 +48,5 @@ Watch these first:
 - local model generation is slower than hosted frontier APIs
 - benchmark loops are intentionally simplified in local mode
 - corpus and graph quality still benefit from periodic extraction refinement
+
+For the optional Neo4j graph-traversal mode and its catalog synchronization requirement, see [retrieval.md](retrieval.md). The API key does not secure the Streamlit dashboard; secure that service separately before exposing it.

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,6 +18,26 @@ except ImportError:  # pragma: no cover - optional dependency
 
 @unittest.skipIf(TestClient is None, "fastapi test client is unavailable")
 class ApiTests(unittest.TestCase):
+    def test_ingestion_rejects_paths_outside_raw_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Settings(data_dir=tmp, model_backend="heuristic")
+            outside = Path(tmp) / "outside.txt"
+            outside.write_text("outside", encoding="utf-8")
+            inside = settings.raw_data_path / "legal.txt"
+            inside.write_text("Article 1\nGeneral provision.", encoding="utf-8")
+            client = TestClient(create_app(GraphRAGRuntime(settings)))
+            rejected = client.post("/v1/ingestion/jobs", json={"source_paths": [str(outside)]})
+            self.assertEqual(rejected.status_code, 400)
+            accepted = client.post("/v1/ingestion/jobs", json={"source_paths": [str(inside)]})
+            self.assertEqual(accepted.status_code, 200)
+            self.assertEqual(accepted.json()["counts"]["documents"], 1)
+
+    def test_production_api_requires_key(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            runtime = GraphRAGRuntime(Settings(data_dir=tmp, model_backend="heuristic", env="production", api_key=""))
+            with self.assertRaisesRegex(RuntimeError, "API_KEY"):
+                create_app(runtime)
+
     def test_health_and_status_endpoints(self) -> None:
         tmp = Path.cwd() / "data" / "cache" / "test_api_case"
         if tmp.exists():

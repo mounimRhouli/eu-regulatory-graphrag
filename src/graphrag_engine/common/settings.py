@@ -31,10 +31,11 @@ class Settings(BaseModel):
     local_device: str = "auto"
     local_max_new_tokens: int = 384
     local_temperature: float = 0.1
-    local_trust_remote_code: bool = True
+    local_trust_remote_code: bool = False
     neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"
     neo4j_password: str = "change-me-now"
+    graph_retrieval_backend: str = "local"
     max_chunk_tokens: int = 450
     chunk_overlap: int = 80
     vector_dimension: int = 64
@@ -109,10 +110,11 @@ class Settings(BaseModel):
             local_device=get("GRAPH_RAG_LOCAL_DEVICE", "auto"),
             local_max_new_tokens=int(get("GRAPH_RAG_LOCAL_MAX_NEW_TOKENS", "384")),
             local_temperature=float(get("GRAPH_RAG_LOCAL_TEMPERATURE", "0.1")),
-            local_trust_remote_code=get_bool("GRAPH_RAG_LOCAL_TRUST_REMOTE_CODE", True),
+            local_trust_remote_code=get_bool("GRAPH_RAG_LOCAL_TRUST_REMOTE_CODE", False),
             neo4j_uri=get("GRAPH_RAG_NEO4J_URI", "bolt://localhost:7687"),
             neo4j_user=get("GRAPH_RAG_NEO4J_USER", "neo4j"),
             neo4j_password=get("GRAPH_RAG_NEO4J_PASSWORD", "change-me-now"),
+            graph_retrieval_backend=get("GRAPH_RAG_GRAPH_RETRIEVAL_BACKEND", "local"),
             max_chunk_tokens=int(get("GRAPH_RAG_MAX_CHUNK_TOKENS", "450")),
             chunk_overlap=int(get("GRAPH_RAG_CHUNK_OVERLAP", "80")),
             vector_dimension=int(get("GRAPH_RAG_VECTOR_DIMENSION", "64")),

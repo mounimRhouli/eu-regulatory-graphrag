@@ -53,6 +53,7 @@ class GraphRAGAgent:
                     "attempt": rewrite_index,
                     "question": rewritten_question,
                     "hit_count": len(hits),
+                    "graph_backend": getattr(self.retriever, "graph_backend", "unknown"),
                     "top_chunk_ids": [hit.chunk.chunk_id for hit in hits[:3]],
                     "sufficient": sufficient,
                 }
@@ -95,6 +96,7 @@ class GraphRAGAgent:
                     "attempt": state.get("attempt", 0),
                     "question": state.get("question", request.question),
                     "hit_count": len(hits),
+                    "graph_backend": getattr(self.retriever, "graph_backend", "unknown"),
                     "sufficient": sufficient,
                 }
             )

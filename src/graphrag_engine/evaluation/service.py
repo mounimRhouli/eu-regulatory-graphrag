@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from graphrag_engine.agent.workflow import GraphRAGAgent
-from graphrag_engine.common.artifacts import write_json
+from graphrag_engine.common.artifacts import fingerprint_json, write_json
 from graphrag_engine.common.models import EvaluationResult, EvaluationSummary, QueryRequest
 from graphrag_engine.common.settings import Settings
 from .dataset import load_cases
@@ -35,9 +35,21 @@ class EvaluationService:
         for label in ("baseline", "hybrid"):
             scores = [r.article_recall_at_5 for r in results if r.approach == label and r.article_recall_at_5 is not None]
             aggregates[label] = {"article_recall_at_5": round(statistics.fmean(scores), 4)} if scores else {}
+        catalog = getattr(self.agent.retriever, "catalog", {})
+        sources = [{"name": doc.get("name"), "sha256": doc.get("metadata", {}).get("source_sha256"),
+                    "edition": doc.get("metadata", {}).get("edition")}
+                   for doc in catalog.get("documents", [])]
+        retrieval_provider = self.agent.retriever.provider
+        provider_details = retrieval_provider.describe() if hasattr(retrieval_provider, "describe") else {}
         summary = EvaluationSummary(run_id=run_id, total_cases=len(cases), aggregate_scores=aggregates,
             cases=results, regressions=[], metadata={"split": split, "dataset_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 "created_at_utc": datetime.now(timezone.utc).isoformat(), "review_status": "provisional",
+                "catalog_sha256": fingerprint_json(catalog),
+                "sources": sources, "retrieval_top_k": 5, "max_rewrites": self.settings.agent_max_rewrites,
+                "max_graph_hops": self.settings.agent_max_graph_hops, "configured_model_backend": self.settings.model_backend,
+                "graph_retrieval_backend": self.settings.graph_retrieval_backend,
+                "effective_embedding_backend": provider_details.get("effective_embedding_backend", retrieval_provider.provider_name),
+                "embedding_model": provider_details.get("embedding_model"),
                 "evaluation_provider": self.agent.provider.provider_name,
                 "retrieval_provider": self.agent.retriever.provider.provider_name,
                 "limitations": "Article-level recall only; answer correctness and abstention require human review."})

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from threading import Lock
+
 from graphrag_engine.agent.workflow import GraphRAGAgent
 from graphrag_engine.common.logging import configure_logging
 from graphrag_engine.common.providers import HeuristicLLMProvider, build_provider
@@ -19,9 +21,19 @@ class GraphRAGRuntime:
         self.ingestion = IngestionService(self.settings)
         self.extraction = ExtractionService(self.settings, self.provider)
         self.graph = GraphLoader(self.settings)
+        self._retriever: HybridRetriever | None = None
+        self._catalog_version: tuple[int, int] | None = None
+        self._retriever_lock = Lock()
 
     def build_retriever(self) -> HybridRetriever:
-        return HybridRetriever(self.settings, self.provider)
+        path = self.settings.processed_data_path / "graph" / "graph_catalog.json"
+        with self._retriever_lock:
+            stat = path.stat() if path.exists() else None
+            version = (stat.st_mtime_ns, stat.st_size) if stat else None
+            if self._retriever is None or version != self._catalog_version:
+                self._retriever = HybridRetriever(self.settings, self.provider)
+                self._catalog_version = version
+            return self._retriever
 
     def build_agent(self) -> GraphRAGAgent:
         return GraphRAGAgent(self.settings, self.provider, self.build_retriever())

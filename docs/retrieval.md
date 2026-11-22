@@ -1,0 +1,20 @@
+﻿# Retrieval and source provenance
+
+The default `GRAPH_RAG_GRAPH_RETRIEVAL_BACKEND=local` ranks local catalog chunks using lexical, vector, metadata and graph signals. The lexical signal weights rarer words more heavily and normalizes a small number of synonyms; results are diversified by section. The explicit `baseline` mode remains vector-only. These are heuristics, not evidence that a retrieved passage supports an answer.
+
+For optional database-backed graph expansion, start Neo4j, build the graph, and set:
+
+```powershell
+$env:GRAPH_RAG_MODEL_BACKEND = 'heuristic'
+$env:GRAPH_RAG_GRAPH_RETRIEVAL_BACKEND = 'neo4j'
+python -m graphrag_engine.cli.main build-graph
+python -m graphrag_engine.cli.main query "What does GDPR Article 15 say about access?"
+```
+
+This mode retrieves outgoing `RELATES` edges from Neo4j in bounded hops (zero to three; at most 20,000 edges per hop) and scores only relationships also present with matching endpoints in the local catalog. Entity matching, direct mention evidence, vector search, lexical ranking, and final scoring still use the local catalog; this is not Neo4j vector search. A marker records the catalog fingerprint at the last completed load. Retrieval rejects a missing or mismatched marker and database errors, rather than silently switching to local graph traversal. The marker does not detect later manual changes to the database. Rebuild after changing the corpus. The loader uses merges and does not delete stale database nodes or edges; they are filtered against the local catalog for this retrieval mode.
+
+Citations include a source SHA-256 when the corpus has been rebuilt with this version. An official URL and edition are attached only to files whose complete bytes match one of the three recognized original-edition hashes. Unknown files are not assigned an edition. Original Official Journal editions may not reflect current consolidated law. Page spans remain section-level.
+
+The runtime reuses a retriever while its graph catalog file size and modification timestamp are unchanged; this avoids re-embedding all chunks on each query in one process. It reloads on catalog changes. No persistent embedding cache is provided. Embedding provider errors now fail rather than silently changing to different embeddings. If local optional dependencies are entirely absent, the existing local mode still uses heuristic embeddings and the readiness endpoint reports this; use the explicit `heuristic` backend for reproducible lightweight runs. Remote model code is disabled by default.
+
+On 22 November 2026, after ranking changes and a graph rebuild, the small provisional development set produced article recall at five of 1.0 for hybrid in both local and Neo4j modes, versus 0.2222 for the heuristic vector baseline. The Neo4j run ID is `eval_5d0de4fa576344e2a2af052900627cd5`; it used the heuristic provider and the original PDFs recorded in [the baseline](baselines/2026-11-22-dev.md). These nine answerable cases were used during tuning, most explicitly name the article, and the held-out set was not run. Article recall does not measure answer correctness or show that graph traversal caused an improvement. The two-article case found both articles but returned only one extractive claim; it is not a complete answer.

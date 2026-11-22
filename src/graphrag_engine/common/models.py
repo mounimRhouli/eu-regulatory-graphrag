@@ -93,6 +93,9 @@ class Citation(BaseModel):
     snippet: str = ""
     page_start: int | None = None
     page_end: int | None = None
+    source_url: str | None = None
+    source_edition: str | None = None
+    source_sha256: str | None = None
     score_breakdown: dict[str, float] = Field(default_factory=dict)
 
 
@@ -110,6 +113,7 @@ class RetrievalHit(BaseModel):
 
     chunk: ChunkRecord
     document_name: str
+    document_metadata: dict[str, Any] = Field(default_factory=dict)
     text_score: float = 0.0
     vector_score: float = 0.0
     graph_score: float = 0.0

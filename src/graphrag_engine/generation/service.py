@@ -47,6 +47,9 @@ class AnswerGenerator:
                 snippet=hit.chunk.text[:280],
                 page_start=hit.chunk.page_start,
                 page_end=hit.chunk.page_end,
+                source_url=hit.document_metadata.get("source_url"),
+                source_edition=hit.document_metadata.get("edition"),
+                source_sha256=hit.document_metadata.get("source_sha256"),
                 score_breakdown={
                     "text": round(hit.text_score, 4),
                     "vector": round(hit.vector_score, 4),
@@ -98,7 +101,7 @@ class AnswerGenerator:
                         claims.append(AnswerClaim(text=quote, citation_ids=[hit.chunk.chunk_id],
                             supporting_quote=quote, support_status="extractive_quote"))
             if claims:
-                answer = ("Relevant source excerpts (review their full context):\n" if fallback else
+                answer = ("Relevant source excerpts; these may not answer every part of the question. Review their full context:\n" if fallback else
                           "Claims with source quotes (support has not been independently verified):\n")
                 answer += "\n".join(f"- {claim.text} [{', '.join(claim.citation_ids)}]" for claim in claims)
             else:

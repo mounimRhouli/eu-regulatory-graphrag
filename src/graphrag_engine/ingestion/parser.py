@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -26,6 +27,16 @@ HEADING_NORMALIZERS: tuple[tuple[str, str], ...] = (
     (r"\bAnn\s*ex\b", "Annex"),
 )
 
+# Only identify an edition when the full source file matches the recorded bytes.
+KNOWN_SOURCES = {
+    "bd84e63f5b622b739a83389afc3b30d240f792bb88d8eb03a816c9a82b0c2499":
+        ("https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng", "2016/679, original Official Journal text"),
+    "04b688f2ea13fc0f0e0f615b6835608405ee848b17892d26a1b69dcf1bae71a0":
+        ("https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng", "2022/2065, original Official Journal text"),
+    "bba630444b3278e881066774002a1d7824308934f49ccfa203e65be43692f55e":
+        ("https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng", "2024/1689, original Official Journal text"),
+}
+
 
 def _normalize_heading_line(line: str) -> str:
     normalized = re.sub(r"\s+", " ", line).strip()
@@ -43,6 +54,8 @@ def _extract_heading(line: str) -> str | None:
 
 
 def parse_document(path: Path) -> tuple[DocumentRecord, list[str]]:
+    with path.open("rb") as source:
+        source_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
     if path.suffix.lower() == ".pdf" and PdfReader is not None:
         reader = PdfReader(str(path))
         pages = [(page.extract_text() or "").strip() for page in reader.pages]
@@ -54,13 +67,16 @@ def parse_document(path: Path) -> tuple[DocumentRecord, list[str]]:
         pages = [page for page in rough_pages if page]
 
     joined = "\n".join(pages)
+    metadata = {"suffix": path.suffix.lower(), "source_sha256": source_sha256}
+    if source_sha256 in KNOWN_SOURCES:
+        metadata["source_url"], metadata["edition"] = KNOWN_SOURCES[source_sha256]
     document = DocumentRecord(
         document_id=stable_hash(str(path.resolve()), prefix="doc"),
         name=path.stem,
         source_path=str(path.resolve()),
         checksum=stable_hash(joined, prefix="sha"),
         page_count=max(len(pages), 1),
-        metadata={"suffix": path.suffix.lower()},
+        metadata=metadata,
     )
     return document, pages
 

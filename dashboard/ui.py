@@ -216,17 +216,13 @@ def render_doc_panel(markdown_text: str) -> None:
 
 def citation_card(citation, *, index: int) -> None:
     scores = citation.score_breakdown
-    st.markdown(
-        f"""
-        <div class="citation-card">
-            <div class="citation-meta">
-                <strong>{index}. {citation.document_name}</strong>
-                <span>{citation.article_ref or 'No article reference'}</span>
-                <span>Pages {citation.page_start or '?'}-{citation.page_end or '?'}</span>
-                <span>Fused score {scores.get('fused', 0.0):.4f}</span>
-            </div>
-            <div>{citation.snippet}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    with st.container(border=True):
+        st.text(f"{index}. {citation.document_name} — {citation.article_ref or 'No article reference'}")
+        st.caption(f"Pages {citation.page_start or '?'}–{citation.page_end or '?'} | Fused score {scores.get('fused', 0.0):.4f}")
+        if citation.source_edition:
+            st.caption(citation.source_edition)
+        if citation.source_sha256:
+            st.caption(f"Source SHA-256: {citation.source_sha256}")
+        if citation.source_url and citation.source_url.startswith("https://eur-lex.europa.eu/"):
+            st.link_button("Open official source", citation.source_url)
+        st.text(citation.snippet)

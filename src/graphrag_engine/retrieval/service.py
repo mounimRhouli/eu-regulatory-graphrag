@@ -2,15 +2,20 @@ from __future__ import annotations
 
 import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 
-from graphrag_engine.common.artifacts import read_json
+from graphrag_engine.common.artifacts import fingerprint_json, read_json
 from graphrag_engine.common.models import ChunkRecord, GraphPath, RetrievalHit
 from graphrag_engine.common.providers import LLMProvider, tokenize
 from graphrag_engine.common.settings import Settings
 
 from .fusion import reciprocal_rank_fusion
+
+try:
+    from neo4j import GraphDatabase
+except ImportError:  # pragma: no cover
+    GraphDatabase = None
 
 DOCUMENT_NAME_MAP = {
     "celex 32016r0679 en txt": "GDPR",
@@ -45,7 +50,16 @@ STOPWORDS = {
     "under",
     "what",
     "which",
+    "can",
+    "person",
+    "their",
+    "request",
+    "gdpr",
+    "dsa",
 }
+
+# Small, transparent terminology normalization; not a substitute for semantic search.
+TERM_NORMALIZATION = {"correction": "rectification", "correct": "rectification", "corrected": "rectification"}
 DOCUMENT_HINT_RULES: dict[str, tuple[tuple[str, float], ...]] = {
     "AI Act": (
         ("ai act", 1.0),
@@ -93,6 +107,8 @@ class QuerySignals:
 def cosine_similarity(left: list[float], right: list[float]) -> float:
     if not left or not right:
         return 0.0
+    if len(left) != len(right):
+        raise ValueError("Embedding dimensions differ; check the configured embedding provider and rebuild the index.")
     return sum(a * b for a, b in zip(left, right)) / (
         math.sqrt(sum(a * a for a in left)) * math.sqrt(sum(b * b for b in right)) or 1.0
     )
@@ -102,12 +118,16 @@ class HybridRetriever:
     def __init__(self, settings: Settings, provider: LLMProvider) -> None:
         self.settings = settings
         self.provider = provider
+        self.graph_backend = settings.graph_retrieval_backend.lower().strip()
+        if self.graph_backend not in {"local", "neo4j"}:
+            raise ValueError("GRAPH_RAG_GRAPH_RETRIEVAL_BACKEND must be local or neo4j")
         self.catalog = self._load_catalog()
         self.chunk_by_id = {
             chunk["chunk_id"]: ChunkRecord.model_validate(chunk)
             for chunk in self.catalog.get("chunks", [])
         }
         self.document_name_by_id = {doc["document_id"]: doc["name"] for doc in self.catalog.get("documents", [])}
+        self.document_metadata_by_id = {doc["document_id"]: doc.get("metadata", {}) for doc in self.catalog.get("documents", [])}
         self.document_label_by_id = {
             document_id: self._canonical_document_name(name)
             for document_id, name in self.document_name_by_id.items()
@@ -124,6 +144,9 @@ class HybridRetriever:
             chunk_id: self._content_tokens(self.chunk_search_text[chunk_id])
             for chunk_id in self.chunk_by_id
         }
+        frequencies = Counter(token for tokens in self.chunk_tokens.values() for token in tokens)
+        self.token_idf = {token: math.log((len(self.chunk_tokens) + 1) / (count + 1)) + 1.0
+                          for token, count in frequencies.items()}
         self.embeddings = {
             chunk_id: provider.embed_text(chunk.text)
             for chunk_id, chunk in self.chunk_by_id.items()
@@ -139,7 +162,7 @@ class HybridRetriever:
         }
         lexical_scores = self._lexical_scores(question, signals)
         metadata_scores = self._metadata_scores(signals)
-        graph_scores, graph_paths = self._graph_scores(signals)
+        graph_scores, graph_paths = self._graph_scores(signals) if mode != "baseline" else ({}, {})
 
         vector_rank = [chunk_id for chunk_id, _ in sorted(vector_scores.items(), key=lambda item: item[1], reverse=True)]
         lexical_rank = [chunk_id for chunk_id, _ in sorted(lexical_scores.items(), key=lambda item: item[1], reverse=True)]
@@ -158,12 +181,22 @@ class HybridRetriever:
                 fused[chunk_id] = (
                     fused.get(chunk_id, 0.0)
                     + metadata_scores.get(chunk_id, 0.0) * 1.75
-                    + lexical_scores.get(chunk_id, 0.0) * 0.2
-                    + graph_scores.get(chunk_id, 0.0) * 0.15
+                    + lexical_scores.get(chunk_id, 0.0) * 1.2
+                    + min(graph_scores.get(chunk_id, 0.0), 1.0) * 0.15
                 )
 
         hits: list[RetrievalHit] = []
-        for chunk_id, score in sorted(fused.items(), key=lambda item: item[1], reverse=True)[:top_k]:
+        ranked = sorted(fused.items(), key=lambda item: (-item[1], item[0]))
+        if mode != "baseline":
+            # Avoid letting near-duplicate chunks from one section crowd out other provisions.
+            first, later, seen = [], [], set()
+            for item in ranked:
+                chunk = self.chunk_by_id[item[0]]
+                key = (chunk.document_id, chunk.section_id)
+                (later if key in seen else first).append(item)
+                seen.add(key)
+            ranked = first + later
+        for chunk_id, score in ranked[:top_k]:
             chunk = self.chunk_by_id[chunk_id]
             hits.append(
                 RetrievalHit(
@@ -172,6 +205,7 @@ class HybridRetriever:
                         chunk.document_id,
                         self.document_name_by_id.get(chunk.document_id, chunk.document_id),
                     ),
+                    document_metadata=self.document_metadata_by_id.get(chunk.document_id, {}),
                     text_score=lexical_scores.get(chunk_id, 0.0),
                     vector_score=vector_scores.get(chunk_id, 0.0),
                     graph_score=graph_scores.get(chunk_id, 0.0),
@@ -214,8 +248,10 @@ class HybridRetriever:
         scores: dict[str, float] = {}
         for chunk_id, chunk in self.chunk_by_id.items():
             chunk_tokens = self.chunk_tokens[chunk_id]
-            overlap = len(question_tokens & chunk_tokens)
-            score = overlap / max(len(question_tokens), 1)
+            overlap = question_tokens & chunk_tokens
+            default_idf = math.log(len(self.chunk_tokens) + 1) + 1.0
+            total = sum(self.token_idf.get(token, default_idf) for token in sorted(question_tokens))
+            score = sum(self.token_idf.get(token, default_idf) for token in sorted(overlap)) / (total or 1.0)
             if chunk.article_ref and self._normalize_article_ref(chunk.article_ref) in signals.article_refs:
                 score += 0.35
             scores[chunk_id] = score
@@ -254,7 +290,8 @@ class HybridRetriever:
         score_by_chunk: dict[str, float] = defaultdict(float)
         paths: dict[str, list[GraphPath]] = defaultdict(list)
         relations_by_subject: dict[str, list[dict]] = defaultdict(list)
-        for relation in self.relations:
+        relations = self._neo4j_reachable_relations(signals) if self.graph_backend == "neo4j" else self.relations
+        for relation in relations:
             relations_by_subject[relation["subject_entity_id"]].append(relation)
 
         for entity_id, match_score in signals.matched_entity_scores.items():
@@ -263,7 +300,7 @@ class HybridRetriever:
                 continue
 
             mention_score = 0.35 + match_score * 0.55
-            for chunk_id in self.chunk_ids_by_entity_id.get(entity_id, {entity.get("source_chunk_id", "")}):
+            for chunk_id in sorted(self.chunk_ids_by_entity_id.get(entity_id, {entity.get("source_chunk_id", "")})):
                 if chunk_id not in self.chunk_by_id:
                     continue
                 adjusted_score = mention_score * self._document_alignment(chunk_id, signals)
@@ -319,6 +356,52 @@ class HybridRetriever:
                             )
                         )
         return dict(score_by_chunk), dict(paths)
+
+    def _neo4j_reachable_relations(self, signals: QuerySignals) -> list[dict]:
+        """Fetch bounded outgoing graph edges from Neo4j; score them using local catalog provenance."""
+        if GraphDatabase is None:
+            raise RuntimeError("Neo4j graph retrieval requires the neo4j driver")
+        hops = self.settings.agent_max_graph_hops
+        if not 0 <= hops <= 3:
+            raise ValueError("Neo4j graph retrieval supports zero to three hops")
+        frontier = sorted(signals.matched_entity_scores)
+        known = {relation["relation_id"]: relation for relation in self.relations}
+        found: dict[str, dict] = {}
+        visited = set(frontier)
+        query = """
+            UNWIND $entity_ids AS entity_id
+            MATCH (source:Entity {entity_id: entity_id})-[rel:RELATES]->(target:Entity)
+            RETURN DISTINCT rel.relation_id AS relation_id, source.entity_id AS source_id, target.entity_id AS target_id
+            ORDER BY relation_id LIMIT 20001
+        """
+        try:
+            with GraphDatabase.driver(self.settings.neo4j_uri,
+                                      auth=(self.settings.neo4j_user, self.settings.neo4j_password)) as driver:
+                with driver.session() as session:
+                    marker = session.run("MATCH (m:GraphRAGIndex {id: 'active'}) RETURN m.catalog_sha256 AS digest").single()
+                    if marker is None or marker["digest"] != fingerprint_json(self.catalog):
+                        raise RuntimeError("Neo4j graph does not match the local catalog; rebuild the graph")
+                    if not frontier or not hops:
+                        return []
+                    for _ in range(hops):
+                        records = list(session.run(query, entity_ids=frontier))
+                        if len(records) > 20000:
+                            raise RuntimeError("Neo4j traversal exceeded the 20000-edge per-hop limit")
+                        next_frontier = set()
+                        for row in records:
+                            relation = known.get(row["relation_id"])
+                            target = row["target_id"]
+                            if relation is not None and target == relation["object_entity_id"] and row["source_id"] == relation["subject_entity_id"]:
+                                found[row["relation_id"]] = relation
+                                if target not in visited:
+                                    next_frontier.add(target)
+                        if not next_frontier:
+                            break
+                        visited.update(next_frontier)
+                        frontier = sorted(next_frontier)
+        except Exception as exc:
+            raise RuntimeError("Neo4j graph retrieval failed; check the database and graph load") from exc
+        return [found[key] for key in sorted(found)]
 
     def _analyze_question(self, question: str) -> QuerySignals:
         normalized_question = self._normalize_text(question)
@@ -454,7 +537,7 @@ class HybridRetriever:
     @classmethod
     def _content_tokens(cls, text: str) -> set[str]:
         return {
-            token
+            TERM_NORMALIZATION.get(token, token)
             for token in tokenize(text)
             if token not in STOPWORDS and (token.isdigit() or len(token) > 2)
         }

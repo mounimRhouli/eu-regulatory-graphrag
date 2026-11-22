@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import shutil
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from graphrag_engine.common.artifacts import write_json, write_jsonl
@@ -149,7 +150,8 @@ class RetrievalTests(unittest.TestCase):
                 ],
             )
             write_jsonl(extraction_dir / "relations.jsonl", [])
-            stats = GraphLoader(settings).build_graph()
+            with patch("graphrag_engine.graph.loader.GraphDatabase", None):
+                stats = GraphLoader(settings).build_graph()
             self.assertEqual(stats.entities_loaded, 1)
             graph_catalog = (settings.processed_data_path / "graph" / "graph_catalog.json").read_text(encoding="utf-8")
             self.assertIn("mention_chunk_ids", graph_catalog)

@@ -65,6 +65,8 @@ def _runtime_warnings(runtime: GraphRAGRuntime) -> list[str]:
         warnings.append("Default Neo4j password is still configured.")
     if not runtime.settings.api_key.strip():
         warnings.append("API key protection is disabled for /v1 endpoints.")
+    if runtime.settings.model_backend == "local" and runtime.provider.describe().get("effective_embedding_backend") == "heuristic":
+        warnings.append("Local embedding dependencies are unavailable; heuristic embeddings are active.")
     if runtime.settings.model_backend in {"anthropic", "gemini", "openai"}:
         provider_name = runtime.provider.provider_name
         if provider_name != runtime.settings.model_backend:
@@ -79,6 +81,8 @@ def create_app(runtime: GraphRAGRuntime | None = None):
         raise RuntimeError("fastapi is not installed")
 
     runtime = runtime or GraphRAGRuntime()
+    if runtime.settings.env.strip().lower() in {"prod", "production"} and not runtime.settings.api_key.strip():
+        raise RuntimeError("GRAPH_RAG_API_KEY is required in production mode")
     app = FastAPI(title="GraphRAG Engine", version="0.1.0")
 
     def require_api_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")) -> None:
@@ -112,7 +116,14 @@ def create_app(runtime: GraphRAGRuntime | None = None):
 
     @app.post("/v1/ingestion/jobs")
     def create_ingestion_job(payload: IngestionRequest, _: None = Depends(require_api_key)) -> dict:
-        paths = [Path(item).resolve() for item in payload.source_paths] if payload.source_paths else None
+        root = runtime.settings.raw_data_path.resolve()
+        paths = []
+        for item in payload.source_paths:
+            path = Path(item).resolve()
+            if not path.is_relative_to(root) or not path.is_file() or path.suffix.lower() not in {".pdf", ".txt", ".md"}:
+                raise HTTPException(status_code=400, detail="Source files must exist within the configured raw-data directory and use a supported extension")
+            paths.append(path)
+        paths = paths or None
         return runtime.ingestion.ingest(paths).model_dump()
 
     @app.get("/v1/ingestion/jobs/{job_id}")

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,6 +25,9 @@ class EvaluationServiceTests(unittest.TestCase):
         fixture = Path(__file__).resolve().parents[1] / "configs" / "eval_cases.json"
         with tempfile.TemporaryDirectory() as temp:
             settings = Settings(data_dir=temp, eval_cases_path=str(fixture))
+            catalog = settings.processed_data_path / "graph" / "graph_catalog.json"
+            catalog.parent.mkdir(parents=True)
+            catalog.write_text("{}", encoding="utf-8")
             service = EvaluationService(settings, FakeAgent())
             first = service.run()
             second = service.run(split="test")
@@ -31,6 +35,8 @@ class EvaluationServiceTests(unittest.TestCase):
             self.assertEqual(second.total_cases, 5)
             self.assertNotEqual(first.run_id, second.run_id)
             self.assertEqual(first.metadata["split"], "dev")
+            self.assertEqual(first.metadata["catalog_sha256"], hashlib.sha256(catalog.read_bytes()).hexdigest())
+            self.assertEqual(first.metadata["retrieval_top_k"], 5)
             self.assertEqual(second.metadata["split"], "test")
             self.assertTrue((Path(temp)/"processed"/"evaluation"/f"{first.run_id}.json").exists())
             self.assertIn("article_recall_at_5", first.aggregate_scores["baseline"])

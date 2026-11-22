@@ -265,9 +265,11 @@ class OpenAIProvider(HeuristicLLMProvider):
                 model=self.settings.embedding_model,
                 input=texts,
             )
+            if len(response.data) != len(texts):
+                raise ValueError("Embedding response count does not match input count")
             return [item.embedding for item in response.data]
-        except Exception:
-            return super().embed_texts(texts)
+        except Exception as exc:
+            raise RuntimeError("Configured OpenAI-compatible embedding provider failed; no fallback embeddings were used.") from exc
 
     def extract_structured_knowledge(self, chunk: ChunkRecord) -> dict[str, Any]:  # pragma: no cover - external API
         if not (self.settings.openai_api_key or self.settings.openai_base_url):
@@ -367,6 +369,7 @@ class LocalTransformersProvider(HeuristicLLMProvider):
             "cache_dir": str(self._hf_home),
             "generator_available": self._generator_disabled_reason is None,
             "embedder_available": self._embedder_disabled_reason is None,
+            "effective_embedding_backend": "heuristic" if SentenceTransformer is None else "local",
         }
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
@@ -376,8 +379,8 @@ class LocalTransformersProvider(HeuristicLLMProvider):
             embedder = self._get_embedder()
             vectors = embedder.encode(texts, normalize_embeddings=True, show_progress_bar=False)
             return [list(map(float, vector)) for vector in vectors]
-        except Exception:
-            return super().embed_texts(texts)
+        except Exception as exc:
+            raise RuntimeError("Configured local embedding model failed; no fallback embeddings were used.") from exc
 
     def extract_structured_knowledge(self, chunk: ChunkRecord) -> dict[str, Any]:
         prompt = (
@@ -739,11 +742,11 @@ class GeminiProvider(LocalTransformersProvider):
             payload = response.json()
             embeddings = payload.get("embeddings", [])
             vectors = [self._extract_gemini_embedding(item) for item in embeddings]
-            if vectors and all(vector for vector in vectors):
+            if len(vectors) == len(texts) and all(vector for vector in vectors):
                 return vectors
-        except Exception:
-            pass
-        return super().embed_texts(texts)
+        except Exception as exc:
+            raise RuntimeError("Configured Gemini embedding provider failed; no fallback embeddings were used.") from exc
+        raise RuntimeError("Configured Gemini embedding provider returned invalid embeddings; no fallback embeddings were used.")
 
     def extract_structured_knowledge(self, chunk: ChunkRecord) -> dict[str, Any]:
         prompt = (
