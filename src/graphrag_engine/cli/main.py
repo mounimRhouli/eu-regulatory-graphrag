@@ -25,7 +25,8 @@ def build_parser() -> argparse.ArgumentParser:
     query.add_argument("--top-k", type=int, default=8)
 
     subparsers.add_parser("doctor", help="Show runtime configuration and backend status")
-    subparsers.add_parser("run-eval", help="Run benchmark evaluation")
+    evaluation = subparsers.add_parser("run-eval", help="Run provisional article retrieval evaluation")
+    evaluation.add_argument("--split", choices=["dev", "test"], default="dev")
     return parser
 
 
@@ -76,7 +77,7 @@ def main() -> None:
         return
 
     if args.command == "run-eval":
-        summary = runtime.build_evaluator().run()
+        summary = runtime.build_evaluator().run(split=args.split)
         print(summary.model_dump_json(indent=2))
         return
 

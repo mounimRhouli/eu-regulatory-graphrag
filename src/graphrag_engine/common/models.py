@@ -156,11 +156,7 @@ class EvaluationResult(BaseModel):
 
     case_id: str
     approach: str
-    score: float = 0.0
-    faithfulness: float = 0.0
-    context_precision: float = 0.0
-    answer_relevancy: float = 0.0
-    multi_hop_accuracy: float = 0.0
+    article_recall_at_5: float | None = None
     notes: list[str] = Field(default_factory=list)
     response: QueryResponse
 

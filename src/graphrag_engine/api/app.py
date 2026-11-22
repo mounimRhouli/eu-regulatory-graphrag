@@ -140,7 +140,7 @@ def create_app(runtime: GraphRAGRuntime | None = None):
     @app.get("/v1/system/status")
     def system_status(_: None = Depends(require_api_key)) -> dict[str, Any]:
         evaluation_root = runtime.settings.processed_data_path / "evaluation"
-        evaluations = sorted(evaluation_root.glob("*.json"), reverse=True)
+        evaluations = sorted(evaluation_root.glob("*.json"), key=lambda item: item.stat().st_mtime, reverse=True)
         latest_evaluation = evaluations[0].name if evaluations else None
         return {
             "provider": runtime.provider.describe(),

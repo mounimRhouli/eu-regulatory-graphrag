@@ -1,4 +1,6 @@
-# Reproduce Results
+# Historical Reproduction Guide
+
+> This inherited guide describes the original project’s historical outputs and legacy metrics. It does not reproduce the current evaluation. Use [evaluation.md](evaluation.md) for the current provisional dataset and commands.
 
 This guide explains how to reproduce the key results quoted in the README.
 

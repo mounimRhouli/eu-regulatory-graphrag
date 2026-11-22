@@ -147,7 +147,7 @@ with tab_quality:
                     .mark_boxplot(extent="min-max")
                     .encode(
                         x=alt.X("approach:N", title="Approach"),
-                        y=alt.Y("score:Q", title="Per-case score"),
+                        y=alt.Y("score:Q", title="Article recall at 5"),
                         color=alt.Color("approach:N", legend=None),
                         tooltip=["case_id", "approach", "score", "difficulty"],
                     )

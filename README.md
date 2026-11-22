@@ -2,6 +2,8 @@
 
 > This repository is based on the GraphRAG Engine project by Mehul Upase: https://github.com/Mehulupase01/GraphRAG-Engine-Knowledge-Graph-Agentic-Retrieval-with-Neo4j-LangGraph. The source project metadata declares MIT licensing; consult the upstream repository for its license and notices.
 
+> **Evaluation update:** The benchmark figures below are historical claims from the source project, not verified results for this repository. The old keyword-based metrics have been replaced by a provisional, article-retrieval-only evaluation. See [evaluation guide](docs/evaluation.md). Expert review and a corpus rebuild are still required.
+
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Neo4j](https://img.shields.io/badge/Neo4j-Graph%20Database-008CC1?logo=neo4j&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
@@ -27,17 +29,7 @@ This project is a local-first regulatory intelligence system. It reads raw EU le
 
 In simple terms, this is not just "search over PDFs." It is a system that tries to understand how concepts in the law connect to each other, then uses those connections to produce answers with citations and traceable evidence.
 
-At the time of this validated snapshot on **March 19, 2026**, the repository contains:
-
-- `3` ingested regulations
-- `1319` indexed chunks
-- `557` extracted entities
-- `3408` extracted relationships
-- `147` detected graph communities
-- `54` benchmark cases comparing GraphRAG to a baseline retrieval path
-- `17` passing unit and integration tests in the project environment
-
-The latest stored benchmark shows GraphRAG outperforming the baseline on overall score, context precision, answer relevancy, and multi-hop accuracy.
+The repository includes a provisional development and test dataset. Rebuild the corpus and run the evaluation to obtain results for your environment; see [the evaluation guide](docs/evaluation.md).
 
 ## Deep Introduction
 
@@ -385,132 +377,9 @@ This design is especially strong for regulation-heavy domains because it gives y
 
 ## Performance Validation And Quality
 
-This project is evaluated as a real system, not just described conceptually.
+This repository uses a provisional, source-linked evaluation dataset. Development and test questions are separated, but the dataset still requires independent legal review. The current automated result is article recall at five citations; it does not measure answer faithfulness or legal correctness. Human review is required for answer quality and abstention. See [the evaluation guide](docs/evaluation.md) for limitations and reproducible commands.
 
-### 1. Current benchmark snapshot
-
-The repository includes a stored evaluation run at:
-
-- [`data/processed/evaluation/eval_2fca346db6561871.json`](data/processed/evaluation/eval_2fca346db6561871.json)
-
-That benchmark compares a baseline retrieval path against GraphRAG across `54` cases.
-
-#### Aggregate benchmark table
-
-| Metric | Baseline | GraphRAG | Delta |
-| --- | ---: | ---: | ---: |
-| Average score | `0.3583` | `0.3815` | `+6.48%` |
-| Faithfulness | `0.7148` | `0.6593` | `-7.76%` |
-| Context precision | `0.2667` | `0.3000` | `+12.49%` |
-| Answer relevancy | `0.2407` | `0.2778` | `+15.41%` |
-| Multi-hop accuracy | `0.2111` | `0.2889` | `+36.85%` |
-
-#### Visual comparison
-
-```mermaid
-xychart-beta
-    title "Benchmark Comparison Across 54 Cases"
-    x-axis ["Average", "Faithfulness", "Context", "Relevancy", "MultiHop"]
-    y-axis "Score" 0 --> 1
-    bar "Baseline" [0.3583, 0.7148, 0.2667, 0.2407, 0.2111]
-    bar "GraphRAG" [0.3815, 0.6593, 0.3000, 0.2778, 0.2889]
-```
-
-### 2. What these metrics mean
-
-If you are not used to evaluation jargon, here is the practical meaning:
-
-- **Average score**  
-  A combined summary of overall answer quality.
-
-- **Faithfulness**  
-  Whether the answer stays anchored to retrieved evidence instead of inventing unsupported claims.
-
-- **Context precision**  
-  Whether the retrieved evidence was actually relevant.
-
-- **Answer relevancy**  
-  Whether the answer addressed the question directly.
-
-- **Multi-hop accuracy**  
-  Whether the system handled questions that depend on more than one reasoning step.
-
-The benchmark result tells a clear story:
-
-- GraphRAG is better than the baseline on overall quality
-- GraphRAG is materially better at multi-hop reasoning
-- GraphRAG retrieves more relevant context
-- faithfulness still deserves ongoing monitoring and refinement
-
-That is exactly the kind of tradeoff you want to see surfaced honestly in a serious repository.
-
-### 3. Graph-scale validation
-
-The latest graph build stats are stored in:
-
-- [`data/processed/graph/load_stats.json`](data/processed/graph/load_stats.json)
-
-Current validated graph build:
-
-| Graph build signal | Value |
-| --- | ---: |
-| Documents loaded | `3` |
-| Chunks loaded | `1319` |
-| Entities loaded | `557` |
-| Relations loaded | `3408` |
-| Communities detected | `147` |
-| Used Neo4j | `true` |
-
-### 4. Tests and quality gates
-
-The repository currently passes:
-
-- `17` project tests in the validated environment
-- `compileall` across `dashboard`, `src`, and `tests`
-- health endpoint checks on the API
-- end-to-end query validation using the local backend
-
-Core validation commands:
-
-```powershell
-python -m unittest discover -s tests
-python -m compileall dashboard src tests
-graphrag-engine doctor
-graphrag-engine run-eval
-```
-
-### 5. Retrieval quality notes
-
-A key practical validation milestone in this repo is article disambiguation.
-
-For example, the system was tuned so that questions like:
-
-```text
-What does Article 6 require for high-risk AI systems?
-```
-
-prefer the correct `AI Act Article 6` evidence instead of drifting into another regulation or unrelated article.
-
-This is a very important quality signal in regulatory QA because many laws share similar language and overlapping topic names.
-
-### 6. Speed and runtime characteristics
-
-This system can run fully local, but speed depends heavily on hardware and backend choice.
-
-Current runtime reality:
-
-- retrieval is usually much cheaper than generation
-- first-run latency is highest because models and caches warm up
-- local generation is slower than hosted frontier APIs
-- the current local path is optimized for **working offline and staying inspectable**, not for lowest possible latency
-
-On this machine, the validated local stack uses:
-
-- `Qwen/Qwen2.5-1.5B-Instruct` for chat and reasoning
-- `sentence-transformers/all-MiniLM-L6-v2` for embeddings
-- GPU-enabled PyTorch in the `RAGenv` environment
-
-This is a strong local development setup, but it is still consumer-hardware inference, not a high-throughput production inference cluster.
+The original project's historical benchmark results used different keyword-based metrics and have not been reproduced for this repository; they should not be compared with the new result.
 
 ## Detailed Deployment Guide
 
@@ -805,7 +674,7 @@ The repository is designed so work can continue even when some optional pieces a
 This is a serious system, but it still has honest limits:
 
 - local generation is slower than hosted frontier APIs
-- benchmark numbers are good, but still worth improving
+- the evaluation set and annotations require independent legal review
 - graph scale is strong for a real local build, but not the final ceiling
 - deployment hardening is partly configurable and still needs conscious operator setup
 
@@ -840,7 +709,7 @@ For deeper project notes beyond this README, see:
 ### Project evidence in this repository
 
 - Graph load stats: [`data/processed/graph/load_stats.json`](data/processed/graph/load_stats.json)
-- Latest benchmark output: [`data/processed/evaluation/eval_2fca346db6561871.json`](data/processed/evaluation/eval_2fca346db6561871.json)
+- Evaluation methodology: [`docs/evaluation.md`](docs/evaluation.md)
 - Release checklist: [`docs/release_checklist.md`](docs/release_checklist.md)
 - Reproducibility guide: [`docs/reproduce_results.md`](docs/reproduce_results.md)
 

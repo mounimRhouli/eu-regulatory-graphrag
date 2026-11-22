@@ -130,7 +130,7 @@ with tab_eval:
             if regressions:
                 render_warning_banner(regressions)
             else:
-                render_success_banner("No regression was flagged in the latest report.")
+                render_success_banner("Provisional article retrieval results; answer quality requires human review.")
         with summary_right:
             if not evaluation_cases.empty:
                 chart = (
@@ -138,7 +138,7 @@ with tab_eval:
                     .mark_boxplot(extent="min-max")
                     .encode(
                         x=alt.X("approach:N", title="Approach"),
-                        y=alt.Y("score:Q", title="Per-case score"),
+                        y=alt.Y("score:Q", title="Article recall at 5"),
                         color=alt.Color("approach:N", legend=None),
                         tooltip=["case_id", "approach", "score", "difficulty"],
                     )

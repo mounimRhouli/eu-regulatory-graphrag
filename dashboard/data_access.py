@@ -79,8 +79,10 @@ def load_jobs() -> list[dict[str, Any]]:
 def load_evaluations() -> list[dict[str, Any]]:
     evaluation_root = PROCESSED_ROOT / "evaluation"
     results = []
-    for path in sorted(evaluation_root.glob("*.json"), reverse=True):
+    for path in sorted(evaluation_root.glob("*.json"), key=lambda item: item.stat().st_mtime, reverse=True):
         payload = json.loads(path.read_text(encoding="utf-8"))
+        if "split" not in payload.get("metadata", {}):
+            continue  # Historical reports use incompatible metrics.
         payload["_path"] = str(path)
         results.append(payload)
     return results
@@ -166,11 +168,8 @@ def latest_evaluation_frames() -> tuple[dict[str, Any] | None, pd.DataFrame, pd.
             {
                 "case_id": case.get("case_id"),
                 "approach": case.get("approach"),
-                "score": case.get("score", 0.0),
-                "faithfulness": case.get("faithfulness", 0.0),
-                "context_precision": case.get("context_precision", 0.0),
-                "answer_relevancy": case.get("answer_relevancy", 0.0),
-                "multi_hop_accuracy": case.get("multi_hop_accuracy", 0.0),
+                "score": case.get("article_recall_at_5"),
+                "article_recall_at_5": case.get("article_recall_at_5"),
                 "difficulty": _notes_value(case.get("notes", []), prefix="difficulty="),
                 "trace_steps": len(metadata),
             }
@@ -190,7 +189,7 @@ def latest_evaluation_delta() -> dict[str, float | None]:
         return {"graphrag": None, "baseline": None, "delta": None}
 
     score_lookup = {
-        str(row["approach"]).lower(): float(row.get("average_score", 0.0))
+        str(row["approach"]).lower(): float(row.get("article_recall_at_5", 0.0))
         for _, row in aggregate_frame.iterrows()
     }
     graphrag = score_lookup.get("hybrid")

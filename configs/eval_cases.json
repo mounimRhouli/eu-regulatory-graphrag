@@ -1,866 +1,379 @@
 [
   {
-    "case_id": "case-001",
-    "question": "Which obligations apply when AI Act classifies a system as high-risk?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "d01",
+    "question": "What does GDPR Article 15(1) allow a data subject to request from a controller?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 15"
     ],
-    "difficulty": "medium",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "dev",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "Confirmation of processing, and where applicable access to personal data and listed information.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 15",
+          "paragraph": "15(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+          "supporting_passage_summary": "Confirmation of processing, and where applicable access to personal data and listed information."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-002",
-    "question": "Which obligations apply when AI Act classifies a system as high-risk?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "d02",
+    "question": "What right does GDPR Article 16 give a data subject regarding inaccurate personal data?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 16"
     ],
-    "difficulty": "hard",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "dev",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "The right to obtain rectification of inaccurate personal data without undue delay.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 16",
+          "paragraph": "16",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+          "supporting_passage_summary": "The right to obtain rectification of inaccurate personal data without undue delay."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-003",
-    "question": "Which obligations apply when AI Act classifies a system as high-risk?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "d03",
+    "question": "What does GDPR Article 20(1) say about receiving personal data supplied to a controller?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 20"
     ],
-    "difficulty": "multi-hop",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "dev",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "Under the stated conditions, the data subject may receive the data in a structured, commonly used and machine-readable format.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 20",
+          "paragraph": "20(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+          "supporting_passage_summary": "Under the stated conditions, the data subject may receive the data in a structured, commonly used and machine-readable format."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-004",
-    "question": "How does AI Act define transparency responsibilities for providers or platforms?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "d04",
+    "question": "What does Article 9(1) of the AI Act require for high-risk AI systems?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 9"
     ],
-    "difficulty": "medium",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "dev",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "A risk management system must be established, implemented, documented and maintained for high-risk AI systems.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 9",
+          "paragraph": "9(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
+          "supporting_passage_summary": "A risk management system must be established, implemented, documented and maintained for high-risk AI systems."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-005",
-    "question": "How does AI Act define transparency responsibilities for providers or platforms?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "d05",
+    "question": "What subject does Article 14 of the AI Act address for high-risk AI systems?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 14"
     ],
-    "difficulty": "hard",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "dev",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "Human oversight of high-risk AI systems.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 14",
+          "paragraph": "14",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
+          "supporting_passage_summary": "Human oversight of high-risk AI systems."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-006",
-    "question": "How does AI Act define transparency responsibilities for providers or platforms?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "d06",
+    "question": "What mechanism must hosting service providers put in place under DSA Article 16(1)?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 16"
     ],
-    "difficulty": "multi-hop",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "dev",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "A mechanism for individuals and entities to notify the provider of specific information considered illegal content.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 16",
+          "paragraph": "16(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng",
+          "supporting_passage_summary": "A mechanism for individuals and entities to notify the provider of specific information considered illegal content."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-007",
-    "question": "Which article in AI Act is relevant when enforcement depends on documented risk assessments?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "d07",
+    "question": "What must a hosting provider do after receiving a notice that includes the notifier’s electronic contact details under DSA Article 16(4)?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 16"
     ],
-    "difficulty": "medium",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "dev",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "The provider must send an acknowledgement of receipt without undue delay.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 16",
+          "paragraph": "16(4)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng",
+          "supporting_passage_summary": "The provider must send an acknowledgement of receipt without undue delay."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-008",
-    "question": "Which article in AI Act is relevant when enforcement depends on documented risk assessments?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "d08",
+    "question": "What does AI Act Article 9 say about the risk management process and information to deployers under Article 13?",
+    "difficulty": "cross_reference",
     "expected_articles": [
-      "Article 6"
+      "Article 9"
     ],
-    "difficulty": "hard",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "dev",
+      "category": "cross_reference",
+      "answerability": "answerable",
+      "expected_answer": "Risk management measures include provision of information required under Article 13 and, where appropriate, training to deployers.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 9",
+          "paragraph": "9(5)(c)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
+          "supporting_passage_summary": "Risk management measures include provision of information required under Article 13 and, where appropriate, training to deployers."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-009",
-    "question": "Which article in AI Act is relevant when enforcement depends on documented risk assessments?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "t01",
+    "question": "Which GDPR article addresses a data subject’s right to erasure, and is the right subject to conditions?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 17"
     ],
-    "difficulty": "multi-hop",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "test",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "Article 17 provides erasure in specified circumstances and includes exceptions.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 17",
+          "paragraph": "17(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+          "supporting_passage_summary": "Article 17 provides erasure in specified circumstances and includes exceptions."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-010",
-    "question": "How do obligations in AI Act interact with deployer responsibilities and record keeping?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "t02",
+    "question": "What topic is addressed by Article 13 of the AI Act for high-risk AI systems?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 13"
     ],
-    "difficulty": "medium",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "test",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "Transparency and provision of information to deployers of high-risk AI systems.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 13",
+          "paragraph": "13(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
+          "supporting_passage_summary": "Transparency and provision of information to deployers of high-risk AI systems."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-011",
-    "question": "How do obligations in AI Act interact with deployer responsibilities and record keeping?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "t03",
+    "question": "What does DSA Article 17 require a hosting provider to give affected recipients for specified content restrictions?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 17"
     ],
-    "difficulty": "hard",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "test",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "A clear and specific statement of reasons for specified restrictions, under the stated conditions.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 17",
+          "paragraph": "17(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng",
+          "supporting_passage_summary": "A clear and specific statement of reasons for specified restrictions, under the stated conditions."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-012",
-    "question": "How do obligations in AI Act interact with deployer responsibilities and record keeping?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "t04",
+    "question": "What does DSA Article 20 provide for recipients contesting certain platform decisions?",
+    "difficulty": "direct",
     "expected_articles": [
-      "Article 6"
+      "Article 20"
     ],
-    "difficulty": "multi-hop",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "test",
+      "category": "direct",
+      "answerability": "answerable",
+      "expected_answer": "Access to an effective internal complaint-handling system under the article’s conditions.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 20",
+          "paragraph": "20(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng",
+          "supporting_passage_summary": "Access to an effective internal complaint-handling system under the article’s conditions."
+        }
+      ]
     }
   },
   {
-    "case_id": "case-013",
-    "question": "What evidence should be cited from AI Act when explaining compliance duties?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "medium",
+    "case_id": "d09",
+    "question": "What was the 2025 revenue of a specific private company under the GDPR?",
+    "difficulty": "unanswerable",
+    "expected_articles": [],
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "dev",
+      "category": "unanswerable",
+      "answerability": "abstain_or_clarify",
+      "expected_answer": "The corpus contains legislation, not the company’s revenue.",
+      "review_status": "provisional",
+      "references": []
     }
   },
   {
-    "case_id": "case-014",
-    "question": "What evidence should be cited from AI Act when explaining compliance duties?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "hard",
+    "case_id": "t05",
+    "question": "What does Article 6 say?",
+    "difficulty": "ambiguous",
+    "expected_articles": [],
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
+      "split": "test",
+      "category": "ambiguous",
+      "answerability": "abstain_or_clarify",
+      "expected_answer": "The regulation is unspecified and Article 6 occurs in multiple acts.",
+      "review_status": "provisional",
+      "references": []
     }
   },
   {
-    "case_id": "case-015",
-    "question": "What evidence should be cited from AI Act when explaining compliance duties?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
+    "case_id": "d10",
+    "question": "Under GDPR, how can a person access their personal data and request correction of inaccurate data?",
+    "difficulty": "multi_hop",
     "expected_articles": [
-      "Article 6"
+      "Article 15",
+      "Article 16"
     ],
-    "difficulty": "multi-hop",
+    "expected_keywords": [],
     "metadata": {
-      "act": "AI Act"
-    }
-  },
-  {
-    "case_id": "case-016",
-    "question": "Which provision in AI Act establishes the main legal basis for the responsibility being asked about?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "AI Act"
-    }
-  },
-  {
-    "case_id": "case-017",
-    "question": "Which provision in AI Act establishes the main legal basis for the responsibility being asked about?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "AI Act"
-    }
-  },
-  {
-    "case_id": "case-018",
-    "question": "Which provision in AI Act establishes the main legal basis for the responsibility being asked about?",
-    "expected_keywords": [
-      "high-risk",
-      "provider",
-      "conformity assessment"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "AI Act"
-    }
-  },
-  {
-    "case_id": "case-019",
-    "question": "Which obligations apply when GDPR classifies a system as high-risk?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-020",
-    "question": "Which obligations apply when GDPR classifies a system as high-risk?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-021",
-    "question": "Which obligations apply when GDPR classifies a system as high-risk?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-022",
-    "question": "How does GDPR define transparency responsibilities for providers or platforms?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-023",
-    "question": "How does GDPR define transparency responsibilities for providers or platforms?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-024",
-    "question": "How does GDPR define transparency responsibilities for providers or platforms?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-025",
-    "question": "Which article in GDPR is relevant when enforcement depends on documented risk assessments?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-026",
-    "question": "Which article in GDPR is relevant when enforcement depends on documented risk assessments?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-027",
-    "question": "Which article in GDPR is relevant when enforcement depends on documented risk assessments?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-028",
-    "question": "How do obligations in GDPR interact with deployer responsibilities and record keeping?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-029",
-    "question": "How do obligations in GDPR interact with deployer responsibilities and record keeping?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-030",
-    "question": "How do obligations in GDPR interact with deployer responsibilities and record keeping?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-031",
-    "question": "What evidence should be cited from GDPR when explaining compliance duties?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-032",
-    "question": "What evidence should be cited from GDPR when explaining compliance duties?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-033",
-    "question": "What evidence should be cited from GDPR when explaining compliance duties?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-034",
-    "question": "Which provision in GDPR establishes the main legal basis for the responsibility being asked about?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-035",
-    "question": "Which provision in GDPR establishes the main legal basis for the responsibility being asked about?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-036",
-    "question": "Which provision in GDPR establishes the main legal basis for the responsibility being asked about?",
-    "expected_keywords": [
-      "data subject",
-      "processing",
-      "lawful basis"
-    ],
-    "expected_articles": [
-      "Article 6"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "GDPR"
-    }
-  },
-  {
-    "case_id": "case-037",
-    "question": "Which obligations apply when Digital Services Act classifies a system as high-risk?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-038",
-    "question": "Which obligations apply when Digital Services Act classifies a system as high-risk?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-039",
-    "question": "Which obligations apply when Digital Services Act classifies a system as high-risk?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-040",
-    "question": "How does Digital Services Act define transparency responsibilities for providers or platforms?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-041",
-    "question": "How does Digital Services Act define transparency responsibilities for providers or platforms?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-042",
-    "question": "How does Digital Services Act define transparency responsibilities for providers or platforms?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-043",
-    "question": "Which article in Digital Services Act is relevant when enforcement depends on documented risk assessments?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-044",
-    "question": "Which article in Digital Services Act is relevant when enforcement depends on documented risk assessments?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-045",
-    "question": "Which article in Digital Services Act is relevant when enforcement depends on documented risk assessments?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-046",
-    "question": "How do obligations in Digital Services Act interact with deployer responsibilities and record keeping?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-047",
-    "question": "How do obligations in Digital Services Act interact with deployer responsibilities and record keeping?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-048",
-    "question": "How do obligations in Digital Services Act interact with deployer responsibilities and record keeping?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-049",
-    "question": "What evidence should be cited from Digital Services Act when explaining compliance duties?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-050",
-    "question": "What evidence should be cited from Digital Services Act when explaining compliance duties?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-051",
-    "question": "What evidence should be cited from Digital Services Act when explaining compliance duties?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-052",
-    "question": "Which provision in Digital Services Act establishes the main legal basis for the responsibility being asked about?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "medium",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-053",
-    "question": "Which provision in Digital Services Act establishes the main legal basis for the responsibility being asked about?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "hard",
-    "metadata": {
-      "act": "Digital Services Act"
-    }
-  },
-  {
-    "case_id": "case-054",
-    "question": "Which provision in Digital Services Act establishes the main legal basis for the responsibility being asked about?",
-    "expected_keywords": [
-      "platform",
-      "risk assessment",
-      "transparency"
-    ],
-    "expected_articles": [
-      "Article 34"
-    ],
-    "difficulty": "multi-hop",
-    "metadata": {
-      "act": "Digital Services Act"
+      "split": "dev",
+      "category": "multi_hop",
+      "answerability": "answerable",
+      "review_status": "provisional",
+      "expected_answer": "Article 15 addresses access; Article 16 addresses rectification.",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 15",
+          "paragraph": "15(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+          "supporting_passage_summary": "A data subject may seek confirmation and access."
+        },
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 16",
+          "paragraph": "16",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+          "supporting_passage_summary": "A data subject may seek rectification of inaccurate personal data."
+        }
+      ]
     }
   }
 ]
