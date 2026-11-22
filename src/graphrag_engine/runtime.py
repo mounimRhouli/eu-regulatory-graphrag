@@ -9,6 +9,7 @@ from graphrag_engine.common.settings import Settings
 from graphrag_engine.evaluation.service import EvaluationService
 from graphrag_engine.extraction.service import ExtractionService
 from graphrag_engine.graph.loader import GraphLoader
+from graphrag_engine.generation.verification import LocalNliVerifier
 from graphrag_engine.ingestion.service import IngestionService
 from graphrag_engine.retrieval.service import HybridRetriever
 
@@ -21,6 +22,8 @@ class GraphRAGRuntime:
         self.ingestion = IngestionService(self.settings)
         self.extraction = ExtractionService(self.settings, self.provider)
         self.graph = GraphLoader(self.settings)
+        verifier_dir = self.settings.claim_verifier_model_dir or self.settings.cache_data_path / "claim-verifier" / "nli-deberta-v3-small"
+        self.claim_verifier = LocalNliVerifier(verifier_dir)
         self._retriever: HybridRetriever | None = None
         self._catalog_version: tuple[int, int] | None = None
         self._retriever_lock = Lock()
@@ -36,7 +39,7 @@ class GraphRAGRuntime:
             return self._retriever
 
     def build_agent(self) -> GraphRAGAgent:
-        return GraphRAGAgent(self.settings, self.provider, self.build_retriever())
+        return GraphRAGAgent(self.settings, self.provider, self.build_retriever(), verifier=self.claim_verifier)
 
     def build_evaluator(self) -> EvaluationService:
         evaluation_provider = self.provider
@@ -44,5 +47,5 @@ class GraphRAGRuntime:
             evaluation_provider = HeuristicLLMProvider(self.settings)
         return EvaluationService(
             self.settings,
-            GraphRAGAgent(self.settings, evaluation_provider, self.build_retriever()),
+            GraphRAGAgent(self.settings, evaluation_provider, self.build_retriever(), verifier=self.claim_verifier),
         )

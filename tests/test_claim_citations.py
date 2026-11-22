@@ -6,6 +6,7 @@ from graphrag_engine.common.models import ChunkRecord, QueryRequest, RetrievalHi
 from graphrag_engine.common.providers import HeuristicLLMProvider
 from graphrag_engine.common.settings import Settings
 from graphrag_engine.generation.service import AnswerGenerator
+from graphrag_engine.generation.verification import VerificationResult
 
 
 def hit(text, chunk_id="c1"):
@@ -77,15 +78,51 @@ class ClaimCitationTests(unittest.TestCase):
         self.assertTrue(all(c.citation_ids == ["right"] for c in result.claims))
         self.assertEqual(len(result.citations), 2)
 
-    def test_accepts_real_quote_but_marks_support_unverified(self):
+    def test_accepts_real_quote_only_after_model_screening(self):
         class Model(HeuristicLLMProvider):
             provider_name = "model"
             def generate_grounded_answer(self, question, evidence):
                 return {"answer": json.dumps({"claims": [{"text": "A claim", "citation_id": "c1", "quote": "controller to confirm processing"}]})}
         item = hit("Personal data access requires the controller to confirm processing.")
-        result = AnswerGenerator(Model(Settings())).generate("What does the controller confirm for personal data access?", [item], [], sufficient=True)
-        self.assertEqual(result.claims[0].support_status, "quote_present_not_verified")
+        class Verifier:
+            def verify(self, claim, passage):
+                return VerificationResult("model_supported", 0.98, verifier="test-verifier")
+        result = AnswerGenerator(Model(Settings()), verifier=Verifier()).generate("What does the controller confirm for personal data access?", [item], [], sufficient=True)
+        self.assertEqual(result.claims[0].support_status, "model_supported")
+        self.assertEqual(result.claims[0].verification_method, "test-verifier")
         self.assertFalse(result.fallback_used)
+
+    def test_rejects_contradiction_and_unavailable_verifier_despite_matching_quote(self):
+        class Model(HeuristicLLMProvider):
+            provider_name = "model"
+            def generate_grounded_answer(self, question, evidence):
+                return {"answer": json.dumps({"claims": [{"text": "The controller never confirms processing", "citation_id": "c1", "quote": "controller to confirm processing"}]})}
+        class Verifier:
+            def __init__(self, status): self.status = status
+            def verify(self, claim, passage): return VerificationResult(self.status)
+        item = hit("Personal data access requires the controller to confirm processing.")
+        for status in ("contradicted", "insufficient", "unavailable"):
+            result = AnswerGenerator(Model(Settings()), verifier=Verifier(status)).generate("What does the controller confirm for personal data access?", [item], [], sufficient=True)
+            self.assertTrue(result.fallback_used)
+            self.assertNotIn("never confirms", result.answer)
+            self.assertEqual(result.claims[0].support_status, "extractive_quote")
+
+    def test_both_quote_and_full_chunk_must_pass_screening(self):
+        class Model(HeuristicLLMProvider):
+            provider_name = "model"
+            def generate_grounded_answer(self, question, evidence):
+                return {"answer": json.dumps({"claims": [{"text": "The controller confirms data access", "citation_id": "c1", "quote": "controller to confirm processing"}]})}
+        class Verifier:
+            def __init__(self, reject_scope): self.calls = 0; self.reject_scope = reject_scope
+            def verify(self, claim, passage):
+                self.calls += 1
+                return VerificationResult("insufficient" if self.calls == self.reject_scope else "model_supported", 0.98, verifier="test")
+        item = hit("Personal data access requires the controller to confirm processing.")
+        for reject_scope in (1, 2):
+            verifier = Verifier(reject_scope)
+            result = AnswerGenerator(Model(Settings()), verifier=verifier).generate("What does the controller confirm for personal data access?", [item], [], sufficient=True)
+            self.assertTrue(result.fallback_used)
+            self.assertEqual(result.claims[0].support_status, "extractive_quote")
 
 
 if __name__ == "__main__":

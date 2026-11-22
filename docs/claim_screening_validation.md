@@ -1,0 +1,7 @@
+# Claim screening: initial technical check
+
+On 23 November 2026, the pinned `cross-encoder/nli-deberta-v3-small` quantized ONNX model was run locally on eight **synthetic**, short English premise–claim pairs. Two supported paraphrases received `model_supported`; six changes involving negation, a changed deadline, an unsupported unconditional right, and an invented obligation did not. This is a smoke check, not an independent evaluation, legal review, statistical accuracy estimate, or threshold calibration.
+
+An end-to-end synthetic check supplied the same valid quotation for two opposite claims. The supported paraphrase was returned as `model_supported`; the contradictory claim was withheld and the response fell back to a source excerpt. Missing assets, invalid quotations and contexts over the 512-token limit fail closed in tests. The verifier checks the full supplied chunk, but important legal qualifications can be outside that chunk.
+
+The model, fixed 0.90 threshold and label mappings are described in [grounded answers](grounded_answers.md). The original model card reports training on general SNLI and MultiNLI, not validation against this project's EU legal corpus. A qualified independent reviewer must annotate a broader set of true, false, unsupported, compound and exception-sensitive claims, with full source context. Measure false acceptances as well as rejections before relying on the classifier. No held-out project test questions were used in these checks.

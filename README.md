@@ -688,6 +688,8 @@ For deeper project notes beyond this README, see:
 - [`docs/operations_runbook.md`](docs/operations_runbook.md)
 - [`docs/retrieval.md`](docs/retrieval.md)
 - [`docs/grounded_answers.md`](docs/grounded_answers.md)
+- [`docs/legal_review.md`](docs/legal_review.md)
+- [`docs/claim_screening_validation.md`](docs/claim_screening_validation.md)
 - [`docs/evaluation.md`](docs/evaluation.md)
 - [`docs/release_checklist.md`](docs/release_checklist.md)
 - [`docs/reproduce_results.md`](docs/reproduce_results.md)

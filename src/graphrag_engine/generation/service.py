@@ -5,6 +5,7 @@ import re
 
 from graphrag_engine.common.models import AnswerClaim, Citation, QueryResponse, RetrievalHit
 from graphrag_engine.common.providers import LLMProvider, tokenize
+from graphrag_engine.generation.verification import LocalNliVerifier
 
 
 def _eligible_for_question(question: str, hit: RetrievalHit) -> bool:
@@ -35,8 +36,10 @@ def _extract_relevant_quote(question: str, text: str) -> str:
 
 
 class AnswerGenerator:
-    def __init__(self, provider: LLMProvider) -> None:
+    def __init__(self, provider: LLMProvider, verifier=None) -> None:
         self.provider = provider
+        model_dir = provider.settings.claim_verifier_model_dir or provider.settings.cache_data_path / "claim-verifier" / "nli-deberta-v3-small"
+        self.verifier = verifier if verifier is not None else LocalNliVerifier(model_dir)
 
     def generate(self, question: str, hits: list[RetrievalHit], trace: list[dict], *, sufficient: bool) -> QueryResponse:
         citations = [
@@ -63,6 +66,7 @@ class AnswerGenerator:
         eligible = [hit for hit in hits[:5] if _eligible_for_question(question, hit)
                     and self.provider.judge_evidence(question, [hit.chunk.text])]
         claims: list[AnswerClaim] = []
+        outcomes: dict[str, int] = {}
         fallback = False
         answer = "I could not find enough relevant evidence in the indexed corpus to answer this question."
         if sufficient and eligible:
@@ -73,6 +77,7 @@ class AnswerGenerator:
                 prompt = (
                     f"{question}\n\nReturn only JSON: {{\"claims\":[{{\"text\":\"claim\","
                     "\"citation_id\":\"chunk ID\",\"quote\":\"exact supporting quote\"}]}}. "
+                    "Each claim must be a single atomic assertion, including its necessary conditions and exceptions. "
                     "Use the supplied chunk IDs; omit claims without an exact supporting quote. "
                     "An exact quote alone does not establish legal correctness.\n" +
                     "\n".join(f"[{key}] {value}" for key, value in sources.items())
@@ -89,7 +94,23 @@ class AnswerGenerator:
                         normalized_quote = " ".join(quote.split())
                         if len(normalized_quote) < 12 or normalized_quote not in " ".join(sources[cid].split()):
                             continue
-                        claims.append(AnswerClaim(text=text.strip(), citation_ids=[cid], supporting_quote=normalized_quote))
+                        decisions = []
+                        for scope, premise in (("quote", normalized_quote), ("chunk", sources[cid])):
+                            try:
+                                decision = self.verifier.verify(text.strip(), premise)
+                                status = decision.status if decision.status in {"model_supported", "contradicted", "insufficient", "unavailable"} else "unavailable"
+                            except Exception:
+                                status = "unavailable"
+                            key = f"{scope}_{status}"
+                            outcomes[key] = outcomes.get(key, 0) + 1
+                            if status != "model_supported":
+                                break
+                            decisions.append(decision)
+                        if len(decisions) != 2:
+                            continue
+                        claims.append(AnswerClaim(text=text.strip(), citation_ids=[cid], supporting_quote=normalized_quote,
+                            support_status="model_supported", verification_method=decisions[0].verifier,
+                            verification_score=min(d.entailment_score for d in decisions)))
                 except (ValueError, AttributeError, TypeError):
                     pass
             if not claims:
@@ -102,14 +123,17 @@ class AnswerGenerator:
                             supporting_quote=quote, support_status="extractive_quote"))
             if claims:
                 answer = ("Relevant source excerpts; these may not answer every part of the question. Review their full context:\n" if fallback else
-                          "Claims with source quotes (support has not been independently verified):\n")
+                          "Claims screened by an automatic model; these may not answer every part of the question. Review the full legal context:\n")
+                if not fallback and any(not key.endswith("_model_supported") for key in outcomes):
+                    answer += "Some proposed claims were withheld because screening did not support them.\n"
                 answer += "\n".join(f"- {claim.text} [{', '.join(claim.citation_ids)}]" for claim in claims)
             else:
                 fallback = True
         else:
             fallback = True
         trace.append({"step": "generate", "evidence_sufficient": bool(sufficient and eligible),
-                      "claim_count": len(claims), "support_validation": "quote presence only; entailment not checked"})
+                      "claim_count": len(claims), "verification_outcomes": outcomes,
+                      "support_validation": "automatic entailment screening; not legal verification"})
         return QueryResponse(
             answer=answer,
             citations=citations,

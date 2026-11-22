@@ -38,6 +38,10 @@ local = [
   "sentence-transformers>=3.0.0",
   "torch>=2.5.0",
 ]
+verification = [
+  "onnxruntime>=1.17.0",
+  "tokenizers>=0.20.0",
+]
 lint = [
   "ruff>=0.8.0",
 ]

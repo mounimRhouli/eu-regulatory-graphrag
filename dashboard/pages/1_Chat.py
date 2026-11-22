@@ -60,11 +60,15 @@ def render_response_details(response: QueryResponse, *, panel_key: str) -> None:
     section_title("Grounded Answer")
     st.markdown(response.answer)
     if response.claims:
-        st.caption("Quotes are checked for presence in retrieved text; claim support and legal correctness require review.")
+        st.caption("Generated claims are screened by an automated model; neither its score nor a quote proves legal correctness. Extractive excerpts still require context review.")
         for claim in response.claims:
             with st.expander(f"Claim evidence: {', '.join(claim.citation_ids)}"):
                 st.write(claim.supporting_quote)
                 st.caption(claim.support_status)
+                if claim.verification_method:
+                    st.caption(f"Verifier: {claim.verification_method}")
+                if claim.verification_score is not None:
+                    st.caption(f"Uncalibrated model score: {claim.verification_score:.3f}")
 
     tab_evidence, tab_scores, tab_trace = st.tabs(["Evidence", "Scores", "Trace"])
     with tab_evidence:

@@ -26,11 +26,11 @@ class AgentState(TypedDict, total=False):
 
 
 class GraphRAGAgent:
-    def __init__(self, settings: Settings, provider: LLMProvider, retriever: HybridRetriever) -> None:
+    def __init__(self, settings: Settings, provider: LLMProvider, retriever: HybridRetriever, verifier=None) -> None:
         self.settings = settings
         self.provider = provider
         self.retriever = retriever
-        self.generator = AnswerGenerator(provider)
+        self.generator = AnswerGenerator(provider, verifier=verifier)
 
     def run(self, request: QueryRequest) -> QueryResponse:
         trace: list[dict] = []

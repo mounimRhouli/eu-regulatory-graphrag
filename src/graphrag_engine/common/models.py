@@ -138,6 +138,8 @@ class AnswerClaim(BaseModel):
     citation_ids: list[str] = Field(default_factory=list)
     supporting_quote: str = ""
     support_status: str = "quote_present_not_verified"
+    verification_method: str | None = None
+    verification_score: float | None = None
 
 
 class QueryResponse(BaseModel):

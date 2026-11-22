@@ -18,6 +18,7 @@ class Settings(BaseModel):
     chat_model: str = "gpt-4.1-mini"
     embedding_model: str = "text-embedding-3-large"
     judge_model: str = "gpt-4.1-mini"
+    claim_verifier_model_dir: str = ""
     anthropic_api_key: str = ""
     anthropic_base_url: str = "https://api.anthropic.com"
     anthropic_model: str = "claude-sonnet-4-20250514"
@@ -94,6 +95,7 @@ class Settings(BaseModel):
             chat_model=get("GRAPH_RAG_CHAT_MODEL", "gpt-4.1-mini"),
             embedding_model=get("GRAPH_RAG_EMBEDDING_MODEL", "text-embedding-3-large"),
             judge_model=get("GRAPH_RAG_JUDGE_MODEL", "gpt-4.1-mini"),
+            claim_verifier_model_dir=get("GRAPH_RAG_VERIFIER_MODEL_DIR", ""),
             anthropic_api_key=get("GRAPH_RAG_ANTHROPIC_API_KEY", ""),
             anthropic_base_url=get("GRAPH_RAG_ANTHROPIC_BASE_URL", "https://api.anthropic.com"),
             anthropic_model=get("GRAPH_RAG_ANTHROPIC_MODEL", "claude-sonnet-4-20250514"),
