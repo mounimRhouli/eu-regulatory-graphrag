@@ -1,0 +1,763 @@
+{
+  "metadata": {
+    "split": "dev",
+    "dataset_sha256": "1d094eb553d8b0ab0c983974a4dc2322d78df1e963ea310d4099aff05098e8b6",
+    "created_at_utc": "2026-11-22T14:49:37.358342+00:00",
+    "review_status": "provisional",
+    "evaluation_provider": "heuristic",
+    "retrieval_provider": "heuristic",
+    "limitations": "Article-level recall only; answer correctness and abstention require human review."
+  },
+  "run_id": "eval_bc0c2e5bbf0a444cb43bf0432ba7dd0e",
+  "total_cases": 10,
+  "aggregate_scores": {
+    "baseline": {
+      "article_recall_at_5": 0.1111
+    },
+    "hybrid": {
+      "article_recall_at_5": 0.8889
+    }
+  },
+  "cases": [
+    {
+      "case_id": "d01",
+      "approach": "baseline",
+      "article_recall_at_5": 0.0,
+      "citations": [
+        {
+          "document": "Digital Services Act",
+          "article": "Article 90",
+          "page_start": 100,
+          "page_end": 100
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 66",
+          "page_start": 75,
+          "page_end": 76
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 20",
+          "page_start": 45,
+          "page_end": 45
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 48",
+          "page_start": 64,
+          "page_end": 64
+        }
+      ]
+    },
+    {
+      "case_id": "d01",
+      "approach": "hybrid",
+      "article_recall_at_5": 1.0,
+      "citations": [
+        {
+          "document": "GDPR",
+          "article": "Article 15",
+          "page_start": 43,
+          "page_end": 43
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 14",
+          "page_start": 41,
+          "page_end": 43
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 37",
+          "page_start": 55,
+          "page_end": 55
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 27",
+          "page_start": 48,
+          "page_end": 49
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 13",
+          "page_start": 40,
+          "page_end": 41
+        }
+      ]
+    },
+    {
+      "case_id": "d02",
+      "approach": "baseline",
+      "article_recall_at_5": 0.0,
+      "citations": [
+        {
+          "document": "Digital Services Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 41
+        },
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 1,
+          "page_end": 32
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 1,
+          "page_end": 32
+        },
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 76,
+          "page_end": 76
+        }
+      ]
+    },
+    {
+      "case_id": "d02",
+      "approach": "hybrid",
+      "article_recall_at_5": 1.0,
+      "citations": [
+        {
+          "document": "GDPR",
+          "article": "Article 16",
+          "page_start": 43,
+          "page_end": 43
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 14",
+          "page_start": 41,
+          "page_end": 43
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 37",
+          "page_start": 55,
+          "page_end": 55
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 10",
+          "page_start": 39,
+          "page_end": 39
+        },
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 1,
+          "page_end": 32
+        }
+      ]
+    },
+    {
+      "case_id": "d03",
+      "approach": "baseline",
+      "article_recall_at_5": 0.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": "Article 97",
+          "page_start": 114,
+          "page_end": 115
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 19",
+          "page_start": 45,
+          "page_end": 45
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 58",
+          "page_start": 69,
+          "page_end": 70
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 59",
+          "page_start": 70,
+          "page_end": 71
+        }
+      ]
+    },
+    {
+      "case_id": "d03",
+      "approach": "hybrid",
+      "article_recall_at_5": 1.0,
+      "citations": [
+        {
+          "document": "GDPR",
+          "article": "Article 20",
+          "page_start": 45,
+          "page_end": 45
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 14",
+          "page_start": 41,
+          "page_end": 43
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 37",
+          "page_start": 55,
+          "page_end": 55
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 27",
+          "page_start": 48,
+          "page_end": 49
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 42",
+          "page_start": 58,
+          "page_end": 59
+        }
+      ]
+    },
+    {
+      "case_id": "d04",
+      "approach": "baseline",
+      "article_recall_at_5": 0.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 53,
+          "page_end": 53
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 55,
+          "page_end": 55
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 3",
+          "page_start": 46,
+          "page_end": 51
+        }
+      ]
+    },
+    {
+      "case_id": "d04",
+      "approach": "hybrid",
+      "article_recall_at_5": 1.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 9",
+          "page_start": 56,
+          "page_end": 57
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 9",
+          "page_start": 56,
+          "page_end": 57
+        }
+      ]
+    },
+    {
+      "case_id": "d05",
+      "approach": "baseline",
+      "article_recall_at_5": 0.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 53,
+          "page_end": 53
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 16",
+          "page_start": 62,
+          "page_end": 62
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 55,
+          "page_end": 55
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        }
+      ]
+    },
+    {
+      "case_id": "d05",
+      "approach": "hybrid",
+      "article_recall_at_5": 1.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 14",
+          "page_start": 60,
+          "page_end": 61
+        }
+      ]
+    },
+    {
+      "case_id": "d06",
+      "approach": "baseline",
+      "article_recall_at_5": 0.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": "Article 60",
+          "page_start": 92,
+          "page_end": 94
+        },
+        {
+          "document": "Digital Services Act",
+          "article": "Article 28",
+          "page_start": 60,
+          "page_end": 60
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 60",
+          "page_start": 92,
+          "page_end": 94
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 60",
+          "page_start": 92,
+          "page_end": 94
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 141,
+          "page_end": 141
+        }
+      ]
+    },
+    {
+      "case_id": "d06",
+      "approach": "hybrid",
+      "article_recall_at_5": 1.0,
+      "citations": [
+        {
+          "document": "Digital Services Act",
+          "article": "Article 16",
+          "page_start": 50,
+          "page_end": 51
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 16",
+          "page_start": 62,
+          "page_end": 62
+        },
+        {
+          "document": "Digital Services Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 41
+        },
+        {
+          "document": "Digital Services Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 41
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        }
+      ]
+    },
+    {
+      "case_id": "d07",
+      "approach": "baseline",
+      "article_recall_at_5": 0.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 16",
+          "page_start": 62,
+          "page_end": 62
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 19",
+          "page_start": 64,
+          "page_end": 64
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        }
+      ]
+    },
+    {
+      "case_id": "d07",
+      "approach": "hybrid",
+      "article_recall_at_5": 1.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 16",
+          "page_start": 62,
+          "page_end": 62
+        },
+        {
+          "document": "Digital Services Act",
+          "article": "Article 16",
+          "page_start": 50,
+          "page_end": 51
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 99",
+          "page_start": 115,
+          "page_end": 116
+        }
+      ]
+    },
+    {
+      "case_id": "d08",
+      "approach": "baseline",
+      "article_recall_at_5": 1.0,
+      "citations": [
+        {
+          "document": "GDPR",
+          "article": "Article 40",
+          "page_start": 56,
+          "page_end": 58
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 49",
+          "page_start": 136,
+          "page_end": 138
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 58",
+          "page_start": 69,
+          "page_end": 70
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 101",
+          "page_start": 117,
+          "page_end": 118
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 9",
+          "page_start": 56,
+          "page_end": 57
+        }
+      ]
+    },
+    {
+      "case_id": "d08",
+      "approach": "hybrid",
+      "article_recall_at_5": 1.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 44
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 13",
+          "page_start": 59,
+          "page_end": 60
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 9",
+          "page_start": 56,
+          "page_end": 57
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 13",
+          "page_start": 69,
+          "page_end": 70
+        }
+      ]
+    },
+    {
+      "case_id": "d09",
+      "approach": "baseline",
+      "article_recall_at_5": null,
+      "citations": [
+        {
+          "document": "Digital Services Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 41
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 88",
+          "page_start": 110,
+          "page_end": 111
+        },
+        {
+          "document": "Digital Services Act",
+          "article": "Article 4",
+          "page_start": 44,
+          "page_end": 44
+        },
+        {
+          "document": "Digital Services Act",
+          "article": null,
+          "page_start": 1,
+          "page_end": 41
+        },
+        {
+          "document": "Digital Services Act",
+          "article": "Article 33",
+          "page_start": 63,
+          "page_end": 64
+        }
+      ]
+    },
+    {
+      "case_id": "d09",
+      "approach": "hybrid",
+      "article_recall_at_5": null,
+      "citations": [
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 1,
+          "page_end": 32
+        },
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 1,
+          "page_end": 32
+        },
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 1,
+          "page_end": 32
+        },
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 1,
+          "page_end": 32
+        },
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 1,
+          "page_end": 32
+        }
+      ]
+    },
+    {
+      "case_id": "d10",
+      "approach": "baseline",
+      "article_recall_at_5": 0.0,
+      "citations": [
+        {
+          "document": "AI Act",
+          "article": "Article 103",
+          "page_start": 118,
+          "page_end": 119
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 102",
+          "page_start": 118,
+          "page_end": 118
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 104",
+          "page_start": 119,
+          "page_end": 119
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 110",
+          "page_start": 121,
+          "page_end": 121
+        },
+        {
+          "document": "AI Act",
+          "article": "Article 109",
+          "page_start": 121,
+          "page_end": 121
+        }
+      ]
+    },
+    {
+      "case_id": "d10",
+      "approach": "hybrid",
+      "article_recall_at_5": 0.0,
+      "citations": [
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 1,
+          "page_end": 32
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 4",
+          "page_start": 33,
+          "page_end": 34
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 4",
+          "page_start": 33,
+          "page_end": 34
+        },
+        {
+          "document": "GDPR",
+          "article": "Article 34",
+          "page_start": 52,
+          "page_end": 53
+        },
+        {
+          "document": "GDPR",
+          "article": null,
+          "page_start": 40,
+          "page_end": 40
+        }
+      ]
+    }
+  ]
+}
