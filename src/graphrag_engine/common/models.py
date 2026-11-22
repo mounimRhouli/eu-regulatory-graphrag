@@ -127,11 +127,21 @@ class QueryRequest(BaseModel):
     top_k: int = 8
 
 
+class AnswerClaim(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    text: str
+    citation_ids: list[str] = Field(default_factory=list)
+    supporting_quote: str = ""
+    support_status: str = "quote_present_not_verified"
+
+
 class QueryResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     answer: str
     citations: list[Citation] = Field(default_factory=list)
+    claims: list[AnswerClaim] = Field(default_factory=list)
     graph_paths: list[GraphPath] = Field(default_factory=list)
     retrieved_chunks: list[ChunkRecord] = Field(default_factory=list)
     retrieval_scores: dict[str, float] = Field(default_factory=dict)

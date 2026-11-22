@@ -1,0 +1,11 @@
+# Evidence checks and claim citations
+
+The agent checks whether at least one retrieved passage shares enough specific terms with the question. Questions containing a year require that year in a candidate passage. If the check still fails after the configured rewrites, it returns an insufficient-evidence message. Before forming claims, explicitly named acts and articles must also match the candidate metadata. This is a simple lexical heuristic: it can reject a relevant paraphrase or accept irrelevant matching text. It is not a factual or legal sufficiency guarantee.
+
+`QueryResponse.citations` lists up to five retrieved candidates, including when the answer abstains; candidates are provided for inspection and retrieval evaluation, not as assertions that they support an answer. `claims` contains the claims actually included in the answer. Each claim names one or more candidate `citation_ids` and a `supporting_quote`.
+
+For a model-generated claim, the service requires a known chunk ID and a quote of at least 12 characters that occurs in that chunk after whitespace normalization. Its status is `quote_present_not_verified`: quote presence does not establish entailment, legal accuracy or relevance. Invalid claims are discarded. If no structured claim passes, the system presents directly extracted excerpts with `extractive_quote` status; these too require full-context review. In heuristic mode the system uses extractive excerpts directly. `confidence` is not calibrated and is reported as zero.
+
+The system supports no independent entailment validator at present. Do not interpret an inline chunk ID, a high retrieval score, a quote match, or a generated answer as legal advice. Check the source regulation, edition, article and applicable circumstances. Claims can be incomplete; a valid quote may not support the wording of a model-generated claim. Model backends may not return the required JSON and can fall back to extractive excerpts.
+
+After changing the parser, rebuild processed artifacts (`ingest`, `extract`, `build-graph`) before querying. Previously generated chunks and citations remain based on the old parser until rebuilt. Article headings ending with a semicolon are no longer interpreted as headings; not all PDF formatting and heading ambiguities are solved. Page spans remain section-level, not precise per-chunk spans.

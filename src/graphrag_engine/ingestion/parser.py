@@ -12,7 +12,7 @@ except ImportError:  # pragma: no cover - optional dependency
     PdfReader = None
 
 
-ARTICLE_HEADING_RE = re.compile(r"^Article\s+\d+[A-Za-z-]*[.;:]?$", re.IGNORECASE)
+ARTICLE_HEADING_RE = re.compile(r"^Article\s+\d+[A-Za-z-]*[.:]?$", re.IGNORECASE)
 SECTION_HEADING_RE = re.compile(r"^(Chapter|Section|Title|Annex)\s+[A-Za-z0-9IVXLC-]+[.;:]?$", re.IGNORECASE)
 HEADING_NORMALIZERS: tuple[tuple[str, str], ...] = (
     (r"\bA\s*r\s*t\s*i\s*c\s*l\s*e\b", "Article"),
@@ -72,9 +72,10 @@ def split_into_sections(document: DocumentRecord, pages: list[str]) -> list[Sect
     current_article: str | None = None
     current_page = 1
     start_page = 1
+    last_content_page = 1
 
     def flush() -> None:
-        nonlocal current_lines, current_title, current_article, start_page, current_page
+        nonlocal current_lines, current_title, current_article, start_page, last_content_page
         text = "\n".join(line for line in current_lines if line.strip()).strip()
         if not text:
             current_lines = []
@@ -87,7 +88,7 @@ def split_into_sections(document: DocumentRecord, pages: list[str]) -> list[Sect
                 title=current_title,
                 article_ref=current_article,
                 page_start=start_page,
-                page_end=current_page,
+                page_end=last_content_page,
                 text=text,
             )
         )
@@ -106,6 +107,7 @@ def split_into_sections(document: DocumentRecord, pages: list[str]) -> list[Sect
                 current_article = current_title if current_title.lower().startswith("article") else None
                 start_page = page_number
             current_lines.append(line)
+            last_content_page = page_number
 
     flush()
     if not sections:

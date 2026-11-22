@@ -44,9 +44,9 @@ def render_response_panel(title: str, response: QueryResponse) -> None:
     metrics = response_metrics(response)
     render_card(
         title,
-        f"Confidence {metrics['confidence']:.2f} | Citations {metrics['citations']} | Graph paths {metrics['graph_paths']} | Fallback {metrics['fallback']}",
+        f"Candidate citations {metrics['citations']} | Graph paths {metrics['graph_paths']} | Fallback {metrics['fallback']}",
     )
-    st.markdown(f'<div class="answer-shell">{response.answer}</div>', unsafe_allow_html=True)
+    st.markdown(response.answer)
 
 
 def render_response_details(response: QueryResponse, *, panel_key: str) -> None:
@@ -54,11 +54,17 @@ def render_response_details(response: QueryResponse, *, panel_key: str) -> None:
     summary_columns = st.columns(4)
     summary_columns[0].metric("Citations", metrics["citations"])
     summary_columns[1].metric("Graph Paths", metrics["graph_paths"])
-    summary_columns[2].metric("Confidence", f"{metrics['confidence']:.2f}")
+    summary_columns[2].metric("Confidence", "Not calibrated")
     summary_columns[3].metric("Fallback", metrics["fallback"])
 
     section_title("Grounded Answer")
-    st.markdown(f'<div class="answer-shell">{response.answer}</div>', unsafe_allow_html=True)
+    st.markdown(response.answer)
+    if response.claims:
+        st.caption("Quotes are checked for presence in retrieved text; claim support and legal correctness require review.")
+        for claim in response.claims:
+            with st.expander(f"Claim evidence: {', '.join(claim.citation_ids)}"):
+                st.write(claim.supporting_quote)
+                st.caption(claim.support_status)
 
     tab_evidence, tab_scores, tab_trace = st.tabs(["Evidence", "Scores", "Trace"])
     with tab_evidence:
@@ -66,7 +72,7 @@ def render_response_details(response: QueryResponse, *, panel_key: str) -> None:
             for index, citation in enumerate(response.citations, start=1):
                 citation_card(citation, index=index)
         else:
-            st.info("No citations were returned.")
+            st.info("No candidate citations were returned.")
 
     with tab_scores:
         rows = []

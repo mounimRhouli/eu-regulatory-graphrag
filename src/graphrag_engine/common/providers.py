@@ -203,10 +203,20 @@ class HeuristicLLMProvider(LLMProvider):
         return f"{question} {suffix}".strip()
 
     def judge_evidence(self, question: str, evidence: list[str]) -> bool:
-        question_tokens = set(tokenize(question))
-        evidence_tokens = set(token for item in evidence for token in tokenize(item))
-        coverage = len(question_tokens & evidence_tokens) / max(len(question_tokens), 1)
-        return len(evidence) >= 2 and coverage >= 0.25
+        # Conservative lexical gate, not a legal or semantic entailment check.
+        stop = {"what", "which", "when", "where", "how", "does", "say", "under", "the", "and", "for", "from", "with", "that", "this", "their", "about", "into", "apply", "article", "regulation", "gdpr", "dsa", "act", "specific", "some", "company", "person", "personal", "data", "request"}
+        terms = {token for token in tokenize(question) if token not in stop and (len(token) > 2 or token.isdigit())}
+        years = set(re.findall(r"\b(?:19|20)\d{2}\b", question))
+        if not terms:
+            return False
+        for item in evidence:
+            tokens = set(tokenize(item))
+            if years and not years.issubset(tokens):
+                continue
+            matches = len(terms & tokens)
+            if matches >= min(2, len(terms)) and matches / len(terms) >= 0.5:
+                return True
+        return False
 
     def generate_grounded_answer(self, question: str, evidence: list[str]) -> dict[str, Any]:
         if not evidence:

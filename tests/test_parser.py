@@ -7,6 +7,17 @@ from graphrag_engine.ingestion.parser import split_into_sections
 
 
 class ParserTests(unittest.TestCase):
+    def test_reference_ending_semicolon_is_not_heading_and_pages_stop_at_last_content(self):
+        document = DocumentRecord(document_id="d", name="x", source_path="x", checksum="x", page_count=2)
+        sections = split_into_sections(document, [
+            "Article 10\nRules\nA reference to\nArticle 13;\n(e) further text.",
+            "Article 11\nNext rule\nMore text.",
+        ])
+        self.assertEqual([s.article_ref for s in sections], ["Article 10", "Article 11"])
+        self.assertIn("Article 13;", sections[0].text)
+        self.assertEqual(sections[0].page_end, 1)
+        self.assertEqual(sections[1].page_start, 2)
+
     def test_split_into_sections_normalizes_ocr_style_headings(self) -> None:
         document = DocumentRecord(
             document_id="doc-1",

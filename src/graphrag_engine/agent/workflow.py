@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any, TypedDict
+
 from graphrag_engine.common.models import QueryRequest, QueryResponse
 from graphrag_engine.common.providers import LLMProvider
 from graphrag_engine.common.settings import Settings
@@ -11,6 +13,16 @@ try:
 except ImportError:  # pragma: no cover - optional dependency
     END = None
     StateGraph = None
+
+
+class AgentState(TypedDict, total=False):
+    request: QueryRequest
+    question: str
+    attempt: int
+    trace: list[dict[str, Any]]
+    hits: list[Any]
+    sufficient: bool
+    response: QueryResponse
 
 
 class GraphRAGAgent:
@@ -25,6 +37,7 @@ class GraphRAGAgent:
         question = request.question.strip()
         rewritten_question = question
         hits = []
+        sufficient = False
 
         for rewrite_index in range(self.settings.agent_max_rewrites + 1):
             hits = self.retriever.retrieve(
@@ -55,7 +68,7 @@ class GraphRAGAgent:
                 }
             )
 
-        response = self.generator.generate(question, hits, trace)
+        response = self.generator.generate(question, hits, trace, sufficient=sufficient)
         if not response.citations:
             response.fallback_used = True
         return response
@@ -63,9 +76,6 @@ class GraphRAGAgent:
     def build_langgraph(self):  # pragma: no cover - optional dependency
         if StateGraph is None or END is None:
             raise RuntimeError("langgraph is not installed")
-
-        class AgentState(dict):
-            pass
 
         workflow = StateGraph(AgentState)
 
@@ -111,6 +121,7 @@ class GraphRAGAgent:
                 state["request"].question,
                 state.get("hits", []),
                 state.get("trace", []),
+                sufficient=bool(state.get("sufficient", False)),
             )
             return state
 
