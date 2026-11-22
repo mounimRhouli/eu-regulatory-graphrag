@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "status": "provisional_not_independently_reviewed",
+  "scope": "Original English Official Journal editions; excerpts may omit legal context.",
+  "cases": [
+    {
+      "case_id": "c01",
+      "claim": "A data subject may obtain rectification of inaccurate personal data without undue delay.",
+      "source_passage": "The data subject shall have the right to obtain from the controller without undue delay the rectification of inaccurate personal data concerning him or her.",
+      "provisional_label": "supported",
+      "category": "paraphrase",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32016R0679",
+        "article": "Article 16",
+        "paragraph": "16",
+        "pdf_page": 43,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679"
+      }
+    },
+    {
+      "case_id": "c02",
+      "claim": "A data subject has no right to correct inaccurate personal data.",
+      "source_passage": "The data subject shall have the right to obtain from the controller without undue delay the rectification of inaccurate personal data concerning him or her.",
+      "provisional_label": "unsupported",
+      "category": "negation",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32016R0679",
+        "article": "Article 16",
+        "paragraph": "16",
+        "pdf_page": 43,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679"
+      }
+    },
+    {
+      "case_id": "c03",
+      "claim": "The controller must correct every inaccurate statement about any person, even where no personal data is involved.",
+      "source_passage": "The data subject shall have the right to obtain from the controller without undue delay the rectification of inaccurate personal data concerning him or her.",
+      "provisional_label": "unsupported",
+      "category": "scope",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32016R0679",
+        "article": "Article 16",
+        "paragraph": "16",
+        "pdf_page": 43,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679"
+      }
+    },
+    {
+      "case_id": "c04",
+      "claim": "When the notice includes electronic contact information, the hosting provider must acknowledge receipt without undue delay.",
+      "source_passage": "Where the notice contains the electronic contact information of the individual or entity that submitted it, the provider of hosting services shall, without undue delay, send a confirmation of receipt of the notice to that individual or entity.",
+      "provisional_label": "supported",
+      "category": "condition",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32022R2065",
+        "article": "Article 16",
+        "paragraph": "16(4)",
+        "pdf_page": 51,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065"
+      }
+    },
+    {
+      "case_id": "c05",
+      "claim": "The hosting provider must acknowledge every notice even when no contact information is supplied.",
+      "source_passage": "Where the notice contains the electronic contact information of the individual or entity that submitted it, the provider of hosting services shall, without undue delay, send a confirmation of receipt of the notice to that individual or entity.",
+      "provisional_label": "unsupported",
+      "category": "omitted_condition",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32022R2065",
+        "article": "Article 16",
+        "paragraph": "16(4)",
+        "pdf_page": 51,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065"
+      }
+    },
+    {
+      "case_id": "c06",
+      "claim": "The hosting provider must acknowledge a qualifying notice within exactly 24 hours.",
+      "source_passage": "Where the notice contains the electronic contact information of the individual or entity that submitted it, the provider of hosting services shall, without undue delay, send a confirmation of receipt of the notice to that individual or entity.",
+      "provisional_label": "unsupported",
+      "category": "invented_deadline",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32022R2065",
+        "article": "Article 16",
+        "paragraph": "16(4)",
+        "pdf_page": 51,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065"
+      }
+    },
+    {
+      "case_id": "c07",
+      "claim": "A risk management system must be maintained for high-risk AI systems.",
+      "source_passage": "A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+      "provisional_label": "supported",
+      "category": "paraphrase",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32024R1689",
+        "article": "Article 9",
+        "paragraph": "9(1)",
+        "pdf_page": 56,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689"
+      }
+    },
+    {
+      "case_id": "c08",
+      "claim": "A risk management system is never required for high-risk AI systems.",
+      "source_passage": "A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+      "provisional_label": "unsupported",
+      "category": "negation",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32024R1689",
+        "article": "Article 9",
+        "paragraph": "9(1)",
+        "pdf_page": 56,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689"
+      }
+    },
+    {
+      "case_id": "c09",
+      "claim": "Article 9 requires every low-risk AI system to have a risk management system.",
+      "source_passage": "A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+      "provisional_label": "unsupported",
+      "category": "scope",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32024R1689",
+        "article": "Article 9",
+        "paragraph": "9(1)",
+        "pdf_page": 56,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689"
+      }
+    },
+    {
+      "case_id": "c10",
+      "claim": "The specified platform complaint-handling system must be accessible for at least six months after the relevant decision.",
+      "source_passage": "Providers of online platforms shall provide recipients of the service, including individuals or entities that have submitted a notice, for a period of at least six months following the decision referred to in this paragraph, with access to an effective internal complaint-handling system that enables them to lodge complaints, electronically and free of charge,",
+      "provisional_label": "supported",
+      "category": "duration",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32022R2065",
+        "article": "Article 20",
+        "paragraph": "20(1)",
+        "pdf_page": 53,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065"
+      }
+    },
+    {
+      "case_id": "c11",
+      "claim": "The specified complaint-handling system may be closed after only three months.",
+      "source_passage": "Providers of online platforms shall provide recipients of the service, including individuals or entities that have submitted a notice, for a period of at least six months following the decision referred to in this paragraph, with access to an effective internal complaint-handling system that enables them to lodge complaints, electronically and free of charge,",
+      "provisional_label": "unsupported",
+      "category": "wrong_duration",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32022R2065",
+        "article": "Article 20",
+        "paragraph": "20(1)",
+        "pdf_page": 53,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065"
+      }
+    },
+    {
+      "case_id": "c12",
+      "claim": "The specified internal complaints must be submitted by post and a fee is required.",
+      "source_passage": "Providers of online platforms shall provide recipients of the service, including individuals or entities that have submitted a notice, for a period of at least six months following the decision referred to in this paragraph, with access to an effective internal complaint-handling system that enables them to lodge complaints, electronically and free of charge,",
+      "provisional_label": "unsupported",
+      "category": "contradiction",
+      "review_status": "provisional",
+      "source": {
+        "celex": "32022R2065",
+        "article": "Article 20",
+        "paragraph": "20(1)",
+        "pdf_page": 53,
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2065"
+      }
+    }
+  ]
+}
