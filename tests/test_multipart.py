@@ -1,0 +1,79 @@
+import unittest
+
+from graphrag_engine.agent.decomposition import split_question
+from graphrag_engine.agent.workflow import GraphRAGAgent
+from graphrag_engine.common.models import ChunkRecord, QueryRequest, RetrievalHit
+from graphrag_engine.common.providers import HeuristicLLMProvider
+from graphrag_engine.common.settings import Settings
+
+
+def make_hit(cid, article, text):
+    return RetrievalHit(chunk=ChunkRecord(chunk_id=cid, document_id="gdpr", section_id=cid,
+                                         article_ref=article, text=text), document_name="GDPR")
+
+
+class Retriever:
+    def __init__(self, missing_second=False):
+        self.missing_second = missing_second
+        self.questions = []
+
+    def retrieve(self, question, **kwargs):
+        self.questions.append(question)
+        if "correction" in question.lower():
+            return [] if self.missing_second else [make_hit("rectify", "Article 16", "Article 16: The data subject may request rectification of inaccurate personal data.")]
+        return [make_hit("access", "Article 15", "Article 15: The data subject has a right of access to personal data.")]
+
+
+class MultipartTests(unittest.TestCase):
+    question = "Under GDPR, how can a person access their personal data and request correction of inaccurate data?"
+
+    def test_split_keeps_named_regulation_and_does_not_split_all_conjunctions(self):
+        parts = split_question(self.question)
+        self.assertEqual(len(parts), 2)
+        self.assertTrue(all("GDPR" in part for part in parts))
+        self.assertEqual(len(split_question("What are the rights and obligations under GDPR?")), 1)
+
+    def test_separate_retrieval_and_citations_for_each_part(self):
+        retriever = Retriever()
+        settings = Settings(agent_max_rewrites=0)
+        result = GraphRAGAgent(settings, HeuristicLLMProvider(settings), retriever).run(QueryRequest(question=self.question))
+        self.assertEqual(len(retriever.questions), 2)
+        self.assertEqual([c.status for c in result.coverage], ["source_excerpt", "source_excerpt"])
+        self.assertEqual([c.citation_ids for c in result.coverage], [["access"], ["rectify"]])
+        self.assertTrue({"access", "rectify"}.issubset({c.chunk_id for c in result.citations}))
+
+    def test_missing_part_is_explicitly_reported(self):
+        settings = Settings(agent_max_rewrites=0)
+        result = GraphRAGAgent(settings, HeuristicLLMProvider(settings), Retriever(True)).run(QueryRequest(question=self.question))
+        self.assertEqual(result.coverage[1].status, "insufficient_evidence")
+        self.assertIn("could not find enough", result.answer)
+
+    def test_ambiguous_cross_regulation_question_requires_clarification(self):
+        settings = Settings()
+        result = GraphRAGAgent(settings, HeuristicLLMProvider(settings), Retriever()).run(QueryRequest(question="Compare GDPR and the AI Act"))
+        self.assertTrue(result.fallback_used)
+        self.assertIn("separate questions", result.answer)
+
+    def test_excess_parts_request_clarification_without_silent_loss(self):
+        settings = Settings()
+        retriever = Retriever()
+        result = GraphRAGAgent(settings, HeuristicLLMProvider(settings), retriever).run(
+            QueryRequest(question="How can I access data and request correction and obtain copies and report a breach?"))
+        self.assertIn("at most three", result.answer)
+        self.assertEqual(retriever.questions, [])
+
+    def test_langgraph_dispatches_the_same_multi_part_path(self):
+        settings = Settings(agent_max_rewrites=0)
+        agent = GraphRAGAgent(settings, HeuristicLLMProvider(settings), Retriever())
+        try:
+            graph = agent.build_langgraph()
+        except RuntimeError as exc:
+            if "not installed" in str(exc):
+                self.skipTest(str(exc))
+            raise
+        result = graph.invoke({"request": QueryRequest(question=self.question)})["response"]
+        self.assertEqual([c.status for c in result.coverage], ["source_excerpt", "source_excerpt"])
+
+
+if __name__ == "__main__":
+    unittest.main()

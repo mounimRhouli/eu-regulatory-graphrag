@@ -281,6 +281,16 @@ class HybridRetriever:
             if section_tokens:
                 score += 0.45 * (len(section_tokens & signals.content_tokens) / max(len(section_tokens), 1))
 
+            # Prefer an article whose own heading matches the subject over a passing mention.
+            # Only the first chunk of an article contains its heading in this format.
+            units = chunk.text.split("\n\n", 2)
+            if len(units) > 1 and re.fullmatch(ARTICLE_REF_RE, units[0].strip()):
+                heading = re.split(r"\b\d+\.", units[1], maxsplit=1)[0]
+                heading_tokens = self._content_tokens(" ".join(heading.split()[:8]))
+                meaningful = signals.content_tokens - {"personal", "data", "information", "controller"}
+                if meaningful:
+                    score += 0.65 * len(heading_tokens & meaningful) / len(meaningful)
+
             if "high-risk" in signals.normalized_question and "high risk" in self._normalize_text(self.chunk_search_text[chunk_id]):
                 score += 0.3
             scores[chunk_id] = score
@@ -407,6 +417,8 @@ class HybridRetriever:
         normalized_question = self._normalize_text(question)
         question_tokens = set(tokenize(question))
         content_tokens = self._content_tokens(question)
+        if "person" in question_tokens and {"personal", "data"}.issubset(question_tokens):
+            content_tokens.add("subject")
         article_refs = {
             self._normalize_article_ref(match.group(0))
             for match in ARTICLE_REF_RE.finditer(question)

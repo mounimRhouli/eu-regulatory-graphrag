@@ -41,7 +41,8 @@ class AnswerGenerator:
         model_dir = provider.settings.claim_verifier_model_dir or provider.settings.cache_data_path / "claim-verifier" / "nli-deberta-v3-small"
         self.verifier = verifier if verifier is not None else LocalNliVerifier(model_dir)
 
-    def generate(self, question: str, hits: list[RetrievalHit], trace: list[dict], *, sufficient: bool) -> QueryResponse:
+    def generate(self, question: str, hits: list[RetrievalHit], trace: list[dict], *, sufficient: bool,
+                 max_fallback_excerpts: int = 3) -> QueryResponse:
         citations = [
             Citation(
                 chunk_id=hit.chunk.chunk_id,
@@ -116,7 +117,7 @@ class AnswerGenerator:
             if not claims:
                 # Extractive fallback cannot invent a claim; the quote remains subject to context review.
                 fallback = True
-                for hit in eligible[:3]:
+                for hit in eligible[:max_fallback_excerpts]:
                     quote = _extract_relevant_quote(question, hit.chunk.text)
                     if quote:
                         claims.append(AnswerClaim(text=quote, citation_ids=[hit.chunk.chunk_id],

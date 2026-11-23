@@ -142,12 +142,22 @@ class AnswerClaim(BaseModel):
     verification_score: float | None = None
 
 
+class QuestionCoverage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    part_id: str
+    question: str
+    status: str
+    citation_ids: list[str] = Field(default_factory=list)
+
+
 class QueryResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     answer: str
     citations: list[Citation] = Field(default_factory=list)
     claims: list[AnswerClaim] = Field(default_factory=list)
+    coverage: list[QuestionCoverage] = Field(default_factory=list)
     graph_paths: list[GraphPath] = Field(default_factory=list)
     retrieved_chunks: list[ChunkRecord] = Field(default_factory=list)
     retrieval_scores: dict[str, float] = Field(default_factory=dict)

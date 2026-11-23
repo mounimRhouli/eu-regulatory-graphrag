@@ -13,3 +13,5 @@ The automatic metric is **article recall at 5**: the fraction of expected docume
 Review procedure: independently compare each case against the linked official text, check the requested provision and paragraph, record reviewer identity/date and edition, and correct cases before setting `review_status` to `reviewed`. Do not infer that an automated score validates the answers. The legacy README benchmark describes a historical, different method and must not be compared to this metric.
 
 See [the independent review packet instructions](legal_review.md). No independent review has yet been completed; model-based claim screening does not change that status.
+
+For recognized multi-part questions, candidate citations are deduplicated and interleaved by per-part retrieval rank before the first-five metric is applied. This is a pooled ranking across separate searches and is not directly comparable to a single-query top-five result; evaluate per-part evidence and completeness separately. Coverage entries reflect the presence of excerpts or model-screened claims, not legal correctness.

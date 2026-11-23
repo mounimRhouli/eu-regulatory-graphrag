@@ -13,3 +13,9 @@ The verifier uses the quantized ONNX export of [cross-encoder/nli-deberta-v3-sma
 After changing the parser, rebuild processed artifacts (`ingest`, `extract`, `build-graph`) before querying. Previously generated chunks and citations remain based on the old parser until rebuilt. Article headings ending with a semicolon are no longer interpreted as headings; not all PDF formatting and heading ambiguities are solved. Page spans remain section-level, not precise per-chunk spans.
 
 Source URLs and editions are attached only when the complete input file matches a known SHA-256; unknown files retain their hash without an asserted official edition. An original Official Journal text is not necessarily the current consolidated law. Citation page spans remain section-level.
+
+## Multi-part questions
+
+The default agent recognizes separate questions and a limited set of explicit action clauses joined by “and”. It retrieves and checks evidence independently for up to three recognized parts and returns `coverage` entries with `source_excerpt`, `model_screened_claim`, or `insufficient_evidence` and the corresponding claim citation IDs. Candidate citations are merged without dropping claim references. Extractive mode shows at most one excerpt per recognized part; it may omit conditions or other important provisions. These statuses describe the screening path, not whether the part has been completely or legally answered.
+
+This rule-based splitter is not a general semantic parser. It may fail to recognize compound questions. Where multiple regulations are mentioned but an identified part cannot be attributed safely, the system asks the user to separate and name the regulations. Requests with more than three detected parts are refused with a request to split them. The optional LangGraph path uses the same dispatch. Cross-regulation synthesis and legal completeness require independent evaluation.

@@ -204,13 +204,14 @@ class HeuristicLLMProvider(LLMProvider):
 
     def judge_evidence(self, question: str, evidence: list[str]) -> bool:
         # Conservative lexical gate, not a legal or semantic entailment check.
-        stop = {"what", "which", "when", "where", "how", "does", "say", "under", "the", "and", "for", "from", "with", "that", "this", "their", "about", "into", "apply", "article", "regulation", "gdpr", "dsa", "act", "specific", "some", "company", "person", "personal", "data", "request"}
-        terms = {token for token in tokenize(question) if token not in stop and (len(token) > 2 or token.isdigit())}
+        stop = {"what", "which", "when", "where", "how", "can", "does", "say", "under", "the", "and", "for", "from", "with", "that", "this", "their", "about", "into", "apply", "article", "regulation", "gdpr", "dsa", "act", "specific", "some", "company", "person", "personal", "data", "request"}
+        aliases = {"correction": "rectification", "correct": "rectification", "corrected": "rectification"}
+        terms = {aliases.get(token, token) for token in tokenize(question) if token not in stop and (len(token) > 2 or token.isdigit())}
         years = set(re.findall(r"\b(?:19|20)\d{2}\b", question))
         if not terms:
             return False
         for item in evidence:
-            tokens = set(tokenize(item))
+            tokens = {aliases.get(token, token) for token in tokenize(item)}
             if years and not years.issubset(tokens):
                 continue
             matches = len(terms & tokens)

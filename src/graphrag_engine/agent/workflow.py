@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import Any, TypedDict
 
-from graphrag_engine.common.models import QueryRequest, QueryResponse
+from graphrag_engine.agent.decomposition import split_question
+from graphrag_engine.common.models import QuestionCoverage, QueryRequest, QueryResponse
 from graphrag_engine.common.providers import LLMProvider
 from graphrag_engine.common.settings import Settings
 from graphrag_engine.generation.service import AnswerGenerator
@@ -33,6 +34,50 @@ class GraphRAGAgent:
         self.generator = AnswerGenerator(provider, verifier=verifier)
 
     def run(self, request: QueryRequest) -> QueryResponse:
+        try:
+            parts = split_question(request.question)
+        except ValueError as exc:
+            return QueryResponse(answer=str(exc), fallback_used=True,
+                                 trace=[{"step": "question_decomposition", "status": "clarification_required"}])
+        if len(parts) == 1:
+            return self._run_single(request)
+
+        responses = [self._run_single(request.model_copy(update={"question": part}), max_fallback_excerpts=1) for part in parts]
+        coverage, claims, traces, paths, chunks, chunk_ids = [], [], [], [], [], set()
+        citations_by_id, ranked_candidates = {}, []
+        answers = ["Evidence is assessed separately for each recognized question part; excerpts are not legal conclusions."]
+        for index, (part, response) in enumerate(zip(parts, responses), start=1):
+            part_id = f"part-{index}"
+            claim_ids = list(dict.fromkeys(cid for claim in response.claims for cid in claim.citation_ids))
+            status = ("model_screened_claim" if any(c.support_status == "model_supported" for c in response.claims)
+                      else "source_excerpt" if response.claims else "insufficient_evidence")
+            coverage.append(QuestionCoverage(part_id=part_id, question=part, status=status, citation_ids=claim_ids))
+            answers.append(f"\n{index}. {part}\n{response.answer}")
+            claims.extend(response.claims)
+            paths.extend(response.graph_paths)
+            traces.extend({**event, "part_id": part_id} for event in response.trace)
+            for citation in response.citations:
+                if citation.chunk_id not in citations_by_id:
+                    citations_by_id[citation.chunk_id] = citation
+            ranked_candidates.append([citation.chunk_id for citation in response.citations])
+            for chunk in response.retrieved_chunks:
+                if chunk.chunk_id not in chunk_ids:
+                    chunks.append(chunk)
+                    chunk_ids.add(chunk.chunk_id)
+        # Interleave retrieval rankings rather than letting generation reorder evaluation evidence.
+        ordered_ids = []
+        for rank in range(max((len(items) for items in ranked_candidates), default=0)):
+            for items in ranked_candidates:
+                if rank < len(items) and items[rank] not in ordered_ids:
+                    ordered_ids.append(items[rank])
+        return QueryResponse(answer="\n".join(answers), coverage=coverage, claims=claims,
+            citations=[citations_by_id[cid] for cid in ordered_ids if cid in citations_by_id],
+            graph_paths=paths, retrieved_chunks=chunks,
+            retrieval_scores={"max_fused": max((r.retrieval_scores.get("max_fused", 0.0) for r in responses), default=0.0)},
+            fallback_used=any(r.fallback_used for r in responses),
+            trace=[{"step": "question_decomposition", "parts": len(parts), "method": "explicit_action_clauses"}, *traces])
+
+    def _run_single(self, request: QueryRequest, *, max_fallback_excerpts: int = 3) -> QueryResponse:
         trace: list[dict] = []
         question = request.question.strip()
         rewritten_question = question
@@ -69,7 +114,8 @@ class GraphRAGAgent:
                 }
             )
 
-        response = self.generator.generate(question, hits, trace, sufficient=sufficient)
+        response = self.generator.generate(question, hits, trace, sufficient=sufficient,
+                                           max_fallback_excerpts=max_fallback_excerpts)
         if not response.citations:
             response.fallback_used = True
         return response
@@ -130,7 +176,19 @@ class GraphRAGAgent:
         workflow.add_node("retrieve", retrieve)
         workflow.add_node("rewrite", rewrite)
         workflow.add_node("generate", generate)
-        workflow.set_entry_point("retrieve")
+        def dispatch(state: AgentState) -> str:
+            try:
+                return "multipart" if len(split_question(state["request"].question)) > 1 else "retrieve"
+            except ValueError:
+                return "multipart"
+
+        def multipart(state: AgentState) -> AgentState:
+            state["response"] = self.run(state["request"])
+            return state
+
+        workflow.add_node("multipart", multipart)
+        workflow.set_conditional_entry_point(dispatch, {"multipart": "multipart", "retrieve": "retrieve"})
+        workflow.add_edge("multipart", END)
         workflow.add_conditional_edges(
             "retrieve",
             lambda state: "generate"

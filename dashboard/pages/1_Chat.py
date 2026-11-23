@@ -59,6 +59,11 @@ def render_response_details(response: QueryResponse, *, panel_key: str) -> None:
 
     section_title("Grounded Answer")
     st.markdown(response.answer)
+    if response.coverage:
+        st.caption("Part coverage reports source availability, not answer completeness or legal accuracy.")
+        st.dataframe([{"part": part.part_id, "question": part.question, "status": part.status,
+                       "citation_ids": ", ".join(part.citation_ids)} for part in response.coverage],
+                     use_container_width=True, hide_index=True)
     if response.claims:
         st.caption("Generated claims are screened by an automated model; neither its score nor a quote proves legal correctness. Extractive excerpts still require context review.")
         for claim in response.claims:
