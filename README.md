@@ -691,6 +691,7 @@ For deeper project notes beyond this README, see:
 - [`docs/legal_review.md`](docs/legal_review.md)
 - [`docs/claim_screening_validation.md`](docs/claim_screening_validation.md)
 - [`docs/evaluation.md`](docs/evaluation.md)
+- [`docs/fresh_benchmark.md`](docs/fresh_benchmark.md)
 - [`docs/release_checklist.md`](docs/release_checklist.md)
 - [`docs/reproduce_results.md`](docs/reproduce_results.md)
 

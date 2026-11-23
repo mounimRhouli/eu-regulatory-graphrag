@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "status": "draft_not_independently_reviewed",
+  "split": "heldout_candidate",
+  "scope": "Original English Official Journal texts only; legal applicability and completeness require review.",
+  "notice": "Not a final benchmark. Public draft; do not use for tuning or claim independent validation.",
+  "cases": [
+    {
+      "case_id": "h01",
+      "question": "Under GDPR, what can someone do when information about them held by a controller is inaccurate?",
+      "category": "no_article",
+      "answerability": "answerable",
+      "expected_answer": "Request rectification without undue delay, subject to the provision’s scope.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 16",
+          "paragraph": "16",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h02",
+      "question": "Can a person always obtain erasure of personal data when processing is necessary to defend legal claims under GDPR?",
+      "category": "exception",
+      "answerability": "answerable",
+      "expected_answer": "The erasure provisions have an exception to the extent processing is necessary for the establishment, exercise or defence of legal claims.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 17",
+          "paragraph": "17(1), 17(3)(e)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h03",
+      "question": "How long does a GDPR controller normally have to respond to a request to exercise data-subject rights, and can that period be extended?",
+      "category": "exception",
+      "answerability": "answerable",
+      "expected_answer": "The controller normally responds within one month; an extension of up to two further months may be necessary subject to the stated conditions and notice.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 12",
+          "paragraph": "12(3)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h04",
+      "question": "What does GDPR say about obtaining a portable copy of data supplied to a controller?",
+      "category": "no_article",
+      "answerability": "answerable",
+      "expected_answer": "Data portability applies under conditions including specified legal bases and automated processing.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 20",
+          "paragraph": "20(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h05",
+      "question": "What ongoing risk-management process is required for high-risk systems under the AI Act?",
+      "category": "no_article",
+      "answerability": "answerable",
+      "expected_answer": "A risk management system must be established, implemented, documented, maintained and operated as the continuous process described.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 9",
+          "paragraph": "9(1)–(2)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h06",
+      "question": "Under the AI Act, who must be assigned to oversee a high-risk system when it is deployed?",
+      "category": "no_article",
+      "answerability": "answerable",
+      "expected_answer": "Deployers assign oversight to natural persons with necessary competence, training, authority and support.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 26",
+          "paragraph": "26(2)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h07",
+      "question": "Must every person interacting with an AI system be told that it is an AI system under the AI Act?",
+      "category": "exception",
+      "answerability": "answerable",
+      "expected_answer": "The transparency rule applies to covered systems, with an obviousness exception and other conditions and exceptions.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 50",
+          "paragraph": "50(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h08",
+      "question": "How can recipients challenge certain online-platform moderation decisions under the Digital Services Act?",
+      "category": "no_article",
+      "answerability": "answerable",
+      "expected_answer": "Eligible recipients have access to an effective internal complaint-handling system under the conditions stated.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 20",
+          "paragraph": "20(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h09",
+      "question": "When does a hosting provider have to acknowledge receiving an illegal-content notice under the Digital Services Act?",
+      "category": "exception",
+      "answerability": "answerable",
+      "expected_answer": "It must acknowledge without undue delay where the notice contains the notifier’s electronic contact information.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 16",
+          "paragraph": "16(4)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h10",
+      "question": "How often must very large online platforms assess systemic risks under the Digital Services Act?",
+      "category": "no_article",
+      "answerability": "answerable",
+      "expected_answer": "At least annually after the applicable initial date and also before certain deployments likely to have critical impact, subject to the provision.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 34",
+          "paragraph": "34(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h11",
+      "question": "Compare a GDPR data subject’s access right with the Digital Services Act mechanism for challenging certain platform decisions.",
+      "category": "cross_regulation",
+      "answerability": "answerable",
+      "expected_answer": "GDPR provides conditional access to personal data and related information; the DSA provides a complaint mechanism for specified platform decisions.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 15",
+          "paragraph": "15(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+        },
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 20",
+          "paragraph": "20(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h12",
+      "question": "Compare the AI Act requirement for a high-risk AI risk-management system with GDPR data protection by design.",
+      "category": "cross_regulation",
+      "answerability": "answerable",
+      "expected_answer": "The AI Act requires a risk-management system for high-risk AI; GDPR requires controllers to implement appropriate measures integrating data-protection safeguards.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 9",
+          "paragraph": "9(1)–(2)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+        },
+        {
+          "document": "GDPR",
+          "celex": "32016R0679",
+          "article": "Article 25",
+          "paragraph": "25(1)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h13",
+      "question": "How does the AI Act link risk mitigation to information supplied to deployers?",
+      "category": "cross_reference",
+      "answerability": "answerable",
+      "expected_answer": "Risk-management measures include providing information required by the transparency provision and appropriate training where relevant.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 9",
+          "paragraph": "9(5)(c)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+        },
+        {
+          "document": "AI Act",
+          "celex": "32024R1689",
+          "article": "Article 13",
+          "paragraph": "13",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h14",
+      "question": "Under the Digital Services Act, when does the period for an internal platform complaint begin after a notice or content restriction?",
+      "category": "cross_reference",
+      "answerability": "answerable",
+      "expected_answer": "The period starts when the recipient is informed of the decision under the referenced notice or statement-of-reasons provisions.",
+      "review_status": "provisional",
+      "references": [
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 20",
+          "paragraph": "20(2)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng"
+        },
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 16",
+          "paragraph": "16(5)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng"
+        },
+        {
+          "document": "Digital Services Act",
+          "celex": "32022R2065",
+          "article": "Article 17",
+          "paragraph": "17",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng"
+        }
+      ]
+    },
+    {
+      "case_id": "h15",
+      "question": "What termination deadline appears in Acme’s signed vendor agreement?",
+      "category": "unanswerable",
+      "answerability": "abstain_or_clarify",
+      "expected_answer": "The three-regulation corpus does not include the specified contract.",
+      "review_status": "provisional",
+      "references": []
+    },
+    {
+      "case_id": "h16",
+      "question": "Can I appeal the decision?",
+      "category": "ambiguous",
+      "answerability": "abstain_or_clarify",
+      "expected_answer": "The decision, applicable regulation, and relevant facts are unspecified.",
+      "review_status": "provisional",
+      "references": []
+    },
+    {
+      "case_id": "h17",
+      "question": "Which hospital AI model had the best diagnostic accuracy in the latest clinical trial?",
+      "category": "unanswerable",
+      "answerability": "abstain_or_clarify",
+      "expected_answer": "The corpus does not provide results of a specified clinical trial.",
+      "review_status": "provisional",
+      "references": []
+    }
+  ]
+}
