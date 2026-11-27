@@ -21,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     query = subparsers.add_parser("query", help="Run a GraphRAG query")
     query.add_argument("question", help="Question to answer")
-    query.add_argument("--mode", default="hybrid", choices=["hybrid", "baseline"])
+    query.add_argument("--mode", default="hybrid", choices=["hybrid", "baseline", "hybrid_no_graph"])
     query.add_argument("--top-k", type=int, default=8)
 
     subparsers.add_parser("doctor", help="Show runtime configuration and backend status")

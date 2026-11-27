@@ -42,7 +42,9 @@ class EvaluationServiceTests(unittest.TestCase):
             self.assertIn("article_recall_at_5", first.aggregate_scores["baseline"])
             self.assertNotIn("faithfulness", first.aggregate_scores["baseline"])
             stored = json.loads((Path(temp)/"processed"/"evaluation"/f"{first.run_id}.json").read_text())
-            self.assertEqual(len(stored["cases"]), 20)
+            self.assertEqual(len(stored["cases"]), 30)
+            self.assertIn("hybrid_no_graph", first.aggregate_scores)
+            self.assertGreaterEqual(stored["cases"][0]["elapsed_seconds"], 0)
             self.assertTrue(any(case["article_recall_at_5"] is None for case in stored["cases"]))
 
     def test_empty_corpus_is_rejected(self):

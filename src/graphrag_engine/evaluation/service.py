@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import statistics
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -25,16 +26,21 @@ class EvaluationService:
         run_id = "eval_" + uuid.uuid4().hex
         results = []
         for case in cases:
-            for mode, label in (("baseline", "baseline"), ("hybrid", "hybrid")):
+            for mode, label in (("baseline", "baseline"), ("hybrid_no_graph", "hybrid_no_graph"), ("hybrid", "hybrid")):
+                started = time.perf_counter()
                 response = self.agent.run(QueryRequest(question=case.question, retrieval_mode=mode, top_k=5))
+                elapsed = time.perf_counter() - started
                 recall = article_recall_at_5(case, response)
                 results.append(EvaluationResult(case_id=case.case_id, approach=label,
-                    article_recall_at_5=recall, response=response,
+                    article_recall_at_5=recall, elapsed_seconds=elapsed, response=response,
                     notes=[f"difficulty={case.difficulty}", "answer and abstention require human review"]))
         aggregates = {}
-        for label in ("baseline", "hybrid"):
+        for label in ("baseline", "hybrid_no_graph", "hybrid"):
             scores = [r.article_recall_at_5 for r in results if r.approach == label and r.article_recall_at_5 is not None]
+            timings = [r.elapsed_seconds for r in results if r.approach == label and r.elapsed_seconds is not None]
             aggregates[label] = {"article_recall_at_5": round(statistics.fmean(scores), 4)} if scores else {}
+            if timings:
+                aggregates[label]["mean_elapsed_seconds"] = statistics.fmean(timings)
         catalog = getattr(self.agent.retriever, "catalog", {})
         sources = [{"name": doc.get("name"), "sha256": doc.get("metadata", {}).get("source_sha256"),
                     "edition": doc.get("metadata", {}).get("edition")}
@@ -52,6 +58,6 @@ class EvaluationService:
                 "embedding_model": provider_details.get("embedding_model"),
                 "evaluation_provider": self.agent.provider.provider_name,
                 "retrieval_provider": self.agent.retriever.provider.provider_name,
-                "limitations": "Article-level recall only; answer correctness and abstention require human review."})
+                "limitations": "Article-level recall only; answer correctness and abstention require human review. Timings include generation, run in fixed order, and are not controlled latency benchmarks."})
         write_json(self.settings.processed_data_path / "evaluation" / f"{run_id}.json", summary.model_dump())
         return summary

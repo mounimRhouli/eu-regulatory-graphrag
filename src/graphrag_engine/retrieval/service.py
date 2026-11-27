@@ -153,6 +153,8 @@ class HybridRetriever:
         }
 
     def retrieve(self, question: str, *, top_k: int | None = None, mode: str = "hybrid") -> list[RetrievalHit]:
+        if mode not in {"baseline", "hybrid", "hybrid_no_graph"}:
+            raise ValueError("Unknown retrieval mode")
         top_k = top_k or self.settings.default_retrieval_k
         signals = self._analyze_question(question)
         query_embedding = self.provider.embed_text(question)
@@ -162,7 +164,7 @@ class HybridRetriever:
         }
         lexical_scores = self._lexical_scores(question, signals)
         metadata_scores = self._metadata_scores(signals)
-        graph_scores, graph_paths = self._graph_scores(signals) if mode != "baseline" else ({}, {})
+        graph_scores, graph_paths = self._graph_scores(signals) if mode == "hybrid" else ({}, {})
 
         vector_rank = [chunk_id for chunk_id, _ in sorted(vector_scores.items(), key=lambda item: item[1], reverse=True)]
         lexical_rank = [chunk_id for chunk_id, _ in sorted(lexical_scores.items(), key=lambda item: item[1], reverse=True)]

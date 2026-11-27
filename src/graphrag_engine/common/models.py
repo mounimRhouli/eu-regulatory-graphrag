@@ -183,6 +183,7 @@ class EvaluationResult(BaseModel):
     case_id: str
     approach: str
     article_recall_at_5: float | None = None
+    elapsed_seconds: float | None = None
     notes: list[str] = Field(default_factory=list)
     response: QueryResponse
 

@@ -107,6 +107,12 @@ class RetrievalTests(unittest.TestCase):
             self.assertEqual(hits[0].chunk.chunk_id, "chunk-ai-6")
             self.assertEqual(hits[0].document_name, "AI Act")
             self.assertGreater(hits[0].metadata_score, hits[1].metadata_score)
+            with patch.object(retriever, "_graph_scores", side_effect=AssertionError("graph should not run")):
+                ablated = retriever.retrieve("high-risk AI systems", top_k=2, mode="hybrid_no_graph")
+            self.assertTrue(ablated)
+            self.assertTrue(all(hit.graph_score == 0 and not hit.graph_paths for hit in ablated))
+            with self.assertRaisesRegex(ValueError, "Unknown retrieval mode"):
+                retriever.retrieve("question", mode="typo")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
