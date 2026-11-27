@@ -2,7 +2,7 @@
 
 > This repository is based on the GraphRAG Engine project by Mehul Upase: https://github.com/Mehulupase01/GraphRAG-Engine-Knowledge-Graph-Agentic-Retrieval-with-Neo4j-LangGraph. The source project metadata declares MIT licensing; consult the upstream repository for its license and notices.
 
-> **Evaluation update:** The benchmark figures below are historical claims from the source project, not verified results for this repository. The old keyword-based metrics have been replaced by a provisional, article-retrieval-only evaluation. See [evaluation guide](docs/evaluation.md). Expert review and a corpus rebuild are still required.
+> **Evaluation status:** Existing benchmark annotations are provisional and have not been independently reviewed. A local development comparison is documented in [retrieval](docs/retrieval.md); it measures article retrieval, not legal correctness or answer completeness. Historical upstream figures below do not validate this repository. Original source editions may not reflect current law.
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Neo4j](https://img.shields.io/badge/Neo4j-Graph%20Database-008CC1?logo=neo4j&logoColor=white)
@@ -29,7 +29,7 @@ This project is a local-first regulatory intelligence system. It reads raw EU le
 
 In simple terms, this is not just "search over PDFs." It is a system that tries to understand how concepts in the law connect to each other, then uses those connections to produce answers with citations and traceable evidence.
 
-The repository includes a provisional development and test dataset. Rebuild the corpus and run the evaluation to obtain results for your environment; see [the evaluation guide](docs/evaluation.md).
+The repository includes provisional development and test datasets. To recreate the pinned original sources, run `python scripts/setup_original_corpus.py`, then ingest and evaluate the development split as described in [the reproduction guide](docs/reproduce_results.md). Reserve the test cases and do not treat them as an independent final benchmark.
 
 ## Deep Introduction
 
