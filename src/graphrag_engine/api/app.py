@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import json
 from pathlib import Path
 from typing import Any
@@ -89,7 +90,7 @@ def create_app(runtime: GraphRAGRuntime | None = None):
         expected = runtime.settings.api_key.strip()
         if not expected:
             return
-        if x_api_key != expected:
+        if x_api_key is None or not hmac.compare_digest(x_api_key.encode("utf-8"), expected.encode("utf-8")):
             raise HTTPException(status_code=401, detail="Missing or invalid API key")
 
     @app.get("/health/live")
