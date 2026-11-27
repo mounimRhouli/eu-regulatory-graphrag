@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any, TypedDict
 
 from graphrag_engine.agent.decomposition import split_question
@@ -14,6 +15,13 @@ try:
 except ImportError:  # pragma: no cover - optional dependency
     END = None
     StateGraph = None
+
+
+_TEMPORAL_CUE = re.compile(r"\b(?:as\s+of|as\s+at|currently|today|current\s+(?:law|legislation|rules|requirements)|in\s+force)\b", re.IGNORECASE)
+
+
+def _requests_temporal_applicability(request: QueryRequest) -> bool:
+    return request.as_of_date is not None or bool(_TEMPORAL_CUE.search(request.question))
 
 
 class AgentState(TypedDict, total=False):
@@ -34,12 +42,14 @@ class GraphRAGAgent:
         self.generator = AnswerGenerator(provider, verifier=verifier)
 
     def run(self, request: QueryRequest) -> QueryResponse:
-        if request.as_of_date is not None:
+        if _requests_temporal_applicability(request):
+            date_text = f" on {request.as_of_date}" if request.as_of_date is not None else " for the requested date"
             return QueryResponse(
-                answer=f"The indexed source editions have not been verified for applicability on {request.as_of_date}. "
-                       "I cannot determine the law applicable on that date from this corpus.",
+                answer=f"The indexed source editions have not been verified for applicability{date_text}. "
+                       "I cannot determine the applicable law from this corpus.",
                 fallback_used=True,
-                trace=[{"step": "temporal_scope", "status": "applicability_unverified", "as_of_date": str(request.as_of_date)}],
+                trace=[{"step": "temporal_scope", "status": "applicability_unverified",
+                        "as_of_date": str(request.as_of_date) if request.as_of_date is not None else None}],
             )
         try:
             parts = split_question(request.question)
@@ -184,7 +194,7 @@ class GraphRAGAgent:
         workflow.add_node("rewrite", rewrite)
         workflow.add_node("generate", generate)
         def dispatch(state: AgentState) -> str:
-            if state["request"].as_of_date is not None:
+            if _requests_temporal_applicability(state["request"]):
                 return "multipart"
             try:
                 return "multipart" if len(split_question(state["request"].question)) > 1 else "retrieve"

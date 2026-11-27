@@ -22,6 +22,6 @@ This rule-based splitter is not a general semantic parser. It may fail to recogn
 
 ## Explicit applicability dates
 
-API clients can set `as_of_date` to an ISO date (`YYYY-MM-DD`); the CLI supports `query "question" --as-of YYYY-MM-DD`. The current corpus has no reviewed temporal applicability index, so an explicit date causes an abstention before retrieval. The system does not infer this field from natural-language dates: clients must supply it explicitly. Questions without the field may still contain dates in their text, and source excerpts do not establish applicable law at those dates.
+API clients can set `as_of_date` to an ISO date (`YYYY-MM-DD`); the CLI supports `query "question" --as-of YYYY-MM-DD`. The current corpus has no reviewed temporal applicability index, so an explicit date causes an abstention before retrieval. The system also abstains for a small set of explicit natural-language cues such as ?as of?, ?currently? and ?current law?. This is not a complete temporal parser: clients should supply the field explicitly, and source excerpts do not establish applicable law at dates in other phrasings.
 
 A future temporal index requires source-version provenance, amendments and corrigenda, and review of provision-specific applicability and transitional rules. EUR-Lex says consolidated texts are documentation without legal effect: [EUR-Lex consolidated texts](https://eur-lex.europa.eu/collection/eu-law/consleg.html?locale=en). A consolidation date alone is not proof that every provision applies to a particular situation.

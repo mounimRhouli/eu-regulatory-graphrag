@@ -89,6 +89,16 @@ class MultipartTests(unittest.TestCase):
         self.assertEqual(result.trace[0]["status"], "applicability_unverified")
         self.assertEqual(retriever.questions, [])
 
+    def test_natural_language_temporal_request_abstains_before_retrieval(self):
+        settings = Settings(agent_max_rewrites=0)
+        retriever = Retriever()
+        agent = GraphRAGAgent(settings, HeuristicLLMProvider(settings), retriever)
+        for question in ("What is the law as of 2025?", "What are the current GDPR requirements?"):
+            result = agent.run(QueryRequest(question=question))
+            self.assertTrue(result.fallback_used)
+            self.assertEqual(result.trace[0]["status"], "applicability_unverified")
+        self.assertEqual(retriever.questions, [])
+
     def test_langgraph_dispatches_the_same_multi_part_path(self):
         settings = Settings(agent_max_rewrites=0)
         agent = GraphRAGAgent(settings, HeuristicLLMProvider(settings), Retriever())
