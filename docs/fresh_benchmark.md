@@ -19,3 +19,7 @@ python scripts/validate_candidate_review.py path/to/completed-packet.json --data
 This checks dataset binding and form completeness, not the reviewer's identity, independence or legal correctness. Do not automatically mark the original candidate reviewed or apply proposed edits. Keep reviewer identities private unless they consent to publication. After review and correction, commission a separate independently authored, privately held final set and record exact source versions and a frozen code/configuration before final evaluation. The existing evaluator intentionally does not accept this candidate as its default dataset.
 
 For the separate source-linked claim-screening draft, create a packet with `python scripts/prepare_claim_review.py`. Check a returned claim review with `python scripts/validate_candidate_review.py path/to/completed-claim-review.json --dataset configs/claim_screening_draft.json`. Its initial evaluation is exploratory and does not calibrate the model threshold.
+
+## Protecting a future private holdout
+
+`data/private/` is ignored by Git for locally held private benchmark material and reviewer information. Ignoring a path is not encryption or an access control: restrict filesystem and backup access, and check `git status` and `git check-ignore` before sharing. Do not put private cases or reviewer identities into logs, reports intended for publication, issues, or commits. Keep a frozen copy of the system and configuration before independent evaluation. The current public candidate and existing test split are not a private holdout.
