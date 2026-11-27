@@ -4,6 +4,8 @@
 
 ### Full Stack
 
+Copy `.env.example` to `.env` and set a strong `GRAPH_RAG_NEO4J_PASSWORD` before starting. Compose binds ports to localhost. If the Neo4j data directory already exists, update the actual database password separately; changing the environment variable does not rotate stored credentials.
+
 ```powershell
 docker compose up --build
 ```

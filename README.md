@@ -424,13 +424,14 @@ GRAPH_RAG_LOCAL_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
 GRAPH_RAG_LOCAL_DEVICE=auto
 GRAPH_RAG_NEO4J_URI=bolt://localhost:7687
 GRAPH_RAG_NEO4J_USER=neo4j
-GRAPH_RAG_NEO4J_PASSWORD=change-me-now
+GRAPH_RAG_NEO4J_PASSWORD=<set-a-strong-password>
 GRAPH_RAG_API_KEY=
 ```
 
 Notes:
 
-- `GRAPH_RAG_API_KEY` is optional but recommended if you want `/v1/*` API protection.
+- Set a strong `GRAPH_RAG_NEO4J_PASSWORD` in `.env` before starting Compose. For an existing Neo4j data volume, changing `.env` alone does not change the database password; update the existing Neo4j credentials separately.
+- `GRAPH_RAG_API_KEY` is optional in development and required in production for `/v1/*` API protection.
 - If you do not have OpenAI, Anthropic, or Gemini keys, the local backend is enough to run the project.
 - The host machine should keep `GRAPH_RAG_NEO4J_URI=bolt://localhost:7687`.
 - Docker automatically overrides that to `bolt://neo4j:7687` for container-to-container traffic.
@@ -510,6 +511,8 @@ The repository includes:
 
 - [`docker-compose.yml`](docker-compose.yml)
 - [`Dockerfile`](Dockerfile)
+
+The Compose stack binds published ports to localhost by default. The dashboard has no built-in user authentication; protect it separately before sharing it.
 
 The Compose stack starts:
 
