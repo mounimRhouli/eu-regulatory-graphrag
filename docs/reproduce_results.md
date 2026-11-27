@@ -316,3 +316,7 @@ That is usually enough to confirm that the project has real artifacts, real test
 ## Recreate the original source corpus
 
 From the repository root run `python scripts/setup_original_corpus.py`. The command downloads the three original English Official Journal PDFs recorded in the development baseline, checks their pinned SHA-256 hashes, and refuses to overwrite existing files. It also checks already-present files. Downloads require internet access and can fail if the publisher changes the bytes; investigate a mismatch rather than replacing the recorded hash blindly. These editions do not establish current law or applicability.
+
+## Locked Python dependencies
+
+Install uv 0.11.16 and run `uv sync --locked --extra dev` to reproduce the locked development dependencies, followed by `uv run --locked --extra dev python -m unittest discover -s tests`. The lock covers platform-specific dependencies, while CI verifies the Python version and platform it runs on. Optional local-model and verification extras must be explicitly installed; model assets are separately pinned and validated. A lock does not make remote providers or legal source editions immutable.
