@@ -33,6 +33,13 @@ class MultipartTests(unittest.TestCase):
         self.assertTrue(all("GDPR" in part for part in parts))
         self.assertEqual(len(split_question("What are the rights and obligations under GDPR?")), 1)
 
+    def test_distinct_interrogative_clauses_are_separate(self):
+        parts = split_question("Under GDPR, what data can I access and how can I request correction?")
+        self.assertEqual(len(parts), 2)
+        self.assertTrue(all("GDPR" in part for part in parts))
+        self.assertIn("how can I request correction", parts[1])
+        self.assertEqual(len(split_question("What are the rights and obligations under GDPR?")), 1)
+
     def test_separate_retrieval_and_citations_for_each_part(self):
         retriever = Retriever()
         settings = Settings(agent_max_rewrites=0)
