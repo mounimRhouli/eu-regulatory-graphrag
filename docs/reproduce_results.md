@@ -312,3 +312,7 @@ python -m graphrag_engine.cli.main query \"What does Article 6 require for high-
 ```
 
 That is usually enough to confirm that the project has real artifacts, real tests, real evaluation output, and a real end-to-end query path.
+
+## Recreate the original source corpus
+
+From the repository root run `python scripts/setup_original_corpus.py`. The command downloads the three original English Official Journal PDFs recorded in the development baseline, checks their pinned SHA-256 hashes, and refuses to overwrite existing files. It also checks already-present files. Downloads require internet access and can fail if the publisher changes the bytes; investigate a mismatch rather than replacing the recorded hash blindly. These editions do not establish current law or applicability.
