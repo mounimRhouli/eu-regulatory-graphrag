@@ -1,7 +1,11 @@
+import hashlib
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
-from scripts.evaluate_claim_screening import evaluate
+from scripts.evaluate_claim_screening import approved_packet_hash, evaluate
 
 
 class FakeVerifier:
@@ -14,6 +18,26 @@ def case(case_id, label, status):
 
 
 class ClaimScreeningEvaluationTests(unittest.TestCase):
+    def test_review_packet_rejects_unresolved_or_conflicting_cases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dataset = Path(temp) / "dataset.json"
+            packet_path = Path(temp) / "review.json"
+            row = case("a", "supported", "model_supported")
+            dataset.write_text(json.dumps({"cases": [row]}), encoding="utf-8")
+            packet = {"schema_version": 1, "dataset_sha256": hashlib.sha256(dataset.read_bytes()).hexdigest(),
+                "reviewer": {"name": "Reviewer", "qualifications": "Example", "independence_statement": "Example", "review_date": "2026-11-28"},
+                "cases": [{**row, "review": {"verdict": "approve"}}]}
+            packet_path.write_text(json.dumps(packet), encoding="utf-8")
+            self.assertEqual(len(approved_packet_hash(dataset, packet_path)), 64)
+            packet["cases"][0]["review"] = {"verdict": "uncertain", "comments": "Needs checking"}
+            packet_path.write_text(json.dumps(packet), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "All cases"):
+                approved_packet_hash(dataset, packet_path)
+            packet["cases"][0]["review"] = {"verdict": "approve", "corrected_label": "unsupported"}
+            packet_path.write_text(json.dumps(packet), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "corrections"):
+                approved_packet_hash(dataset, packet_path)
+
     def test_false_acceptance_and_unavailable_denominators(self):
         cases = [case("a", "unsupported", "model_supported"), case("b", "unsupported", "contradicted"),
                  case("c", "unsupported", "unavailable"), case("d", "supported", "insufficient")]

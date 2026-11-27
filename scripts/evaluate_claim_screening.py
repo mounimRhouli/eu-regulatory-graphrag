@@ -10,6 +10,11 @@ from pathlib import Path
 
 from graphrag_engine.generation.verification import LocalNliVerifier, MODEL_ID, MODEL_REVISION
 
+try:
+    from .validate_candidate_review import validate as validate_review_packet
+except ImportError:  # Direct invocation as a script.
+    from validate_candidate_review import validate as validate_review_packet
+
 
 def wilson_interval(successes: int, total: int) -> list[float] | None:
     """Two-sided 95% Wilson interval for a binomial proportion."""
@@ -75,17 +80,35 @@ def evaluate(payload: dict, verifier) -> dict:
     return {"review_status": "provisional_not_independently_reviewed", "summary": summary, "categories": categories, "cases": results}
 
 
+def approved_packet_hash(dataset: Path, path: Path) -> str:
+    packet_raw = path.read_bytes()
+    packet = json.loads(packet_raw)
+    counts = validate_review_packet(dataset, packet)
+    if counts["revise"] or counts["uncertain"]:
+        raise ValueError("All cases must be approved; revise the dataset and obtain a new review before evaluation")
+    for entry in packet["cases"]:
+        review = entry["review"]
+        if any(review.get(key) for key in ("corrected_label", "corrected_passage", "additional_references")):
+            raise ValueError("Approved case contains proposed corrections; reconcile and review it again")
+    return hashlib.sha256(packet_raw).hexdigest()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=Path("configs/claim_screening_draft.json"))
     parser.add_argument("--model-dir", type=Path, default=Path("data/cache/claim-verifier/nli-deberta-v3-small"))
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--threshold", type=float, default=0.9)
+    parser.add_argument("--review-packet", type=Path, help="Completed packet; every case must be approved")
     args = parser.parse_args()
     raw = args.dataset.read_bytes()
-    result = evaluate(json.loads(raw), LocalNliVerifier(args.model_dir))
+    packet_hash = None
+    if args.review_packet:
+        packet_hash = approved_packet_hash(args.dataset, args.review_packet)
+    result = evaluate(json.loads(raw), LocalNliVerifier(args.model_dir, threshold=args.threshold))
     result["metadata"] = {"dataset_sha256": hashlib.sha256(raw).hexdigest(), "model": MODEL_ID,
-                          "model_revision": MODEL_REVISION, "threshold": 0.9,
-                          "notice": "Exploratory only; labels have not been independently reviewed or calibrated."}
+                          "model_revision": MODEL_REVISION, "threshold": args.threshold, "review_packet_sha256": packet_hash,
+                          "notice": "Review identity, independence and legal correctness cannot be verified by this tool; threshold is not automatically calibrated."}
     output = args.output or Path("data/cache") / f"claim-screening-{uuid.uuid4().hex}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8") as handle:
