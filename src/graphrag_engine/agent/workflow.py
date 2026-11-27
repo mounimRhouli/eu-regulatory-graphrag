@@ -17,7 +17,7 @@ except ImportError:  # pragma: no cover - optional dependency
     StateGraph = None
 
 
-_TEMPORAL_CUE = re.compile(r"\b(?:as\s+of|as\s+at|currently|today|current\s+(?:law|legislation|rules|requirements)|in\s+force)\b", re.IGNORECASE)
+_TEMPORAL_CUE = re.compile(r"\b(?:as\s+of|as\s+at|currently|today|current\s+(?:(?:gdpr|dsa|ai\s+act)\s+)?(?:law|legislation|rules|requirements)|in\s+force)\b", re.IGNORECASE)
 
 
 def _requests_temporal_applicability(request: QueryRequest) -> bool:
