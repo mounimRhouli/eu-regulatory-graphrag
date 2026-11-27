@@ -80,6 +80,26 @@ def _prepare_units(text: str, *, max_chunk_tokens: int) -> list[str]:
     return [unit for unit in units if unit]
 
 
+def _page_span(section: SectionRecord, text: str) -> tuple[int | None, int | None, str]:
+    """Narrow page spans only when every exact occurrence has the same page span."""
+    ranges = section.metadata.get("normalized_page_ranges", [])
+    haystack, needle = _compact_whitespace(section.text), _compact_whitespace(text)
+    if not ranges or not needle:
+        return section.page_start, section.page_end, "section"
+    spans, position = set(), 0
+    while (index := haystack.find(needle, position)) != -1:
+        end = index + len(needle)
+        pages = [row["page"] for row in ranges if row["start"] < end and row["end"] > index]
+        if not pages:
+            return section.page_start, section.page_end, "section"
+        spans.add((min(pages), max(pages)))
+        position = index + 1
+    if len(spans) != 1:
+        return section.page_start, section.page_end, "section"
+    start, end = spans.pop()
+    return start, end, "chunk"
+
+
 def chunk_section(section: SectionRecord, *, max_chunk_tokens: int, overlap: int) -> list[ChunkRecord]:
     units = _prepare_units(section.text, max_chunk_tokens=max_chunk_tokens)
     if not units:
@@ -96,14 +116,15 @@ def chunk_section(section: SectionRecord, *, max_chunk_tokens: int, overlap: int
             return
         text = "\n\n".join(current_parts).strip()
         chunk_id = stable_hash(f"{section.section_id}:{sequence}:{text}", prefix="chunk")
+        page_start, page_end, page_scope = _page_span(section, text)
         chunks.append(
             ChunkRecord(
                 chunk_id=chunk_id,
                 document_id=section.document_id,
                 section_id=section.section_id,
                 article_ref=section.article_ref,
-                page_start=section.page_start,
-                page_end=section.page_end,
+                page_start=page_start,
+                page_end=page_end,
                 sequence=sequence,
                 text=text,
                 text_hash=stable_hash(text, prefix="text"),
@@ -111,6 +132,7 @@ def chunk_section(section: SectionRecord, *, max_chunk_tokens: int, overlap: int
                 metadata={
                     "section_title": section.title,
                     "unit_count": len(current_parts),
+                    "page_span_scope": page_scope,
                 },
             )
         )

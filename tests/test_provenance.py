@@ -33,6 +33,7 @@ class ProvenanceTests(unittest.TestCase):
         self.assertEqual(response.citations[0].source_sha256, "abcd")
         self.assertEqual(response.citations[0].source_edition, "original")
         self.assertEqual(response.citations[0].source_url, "https://eur-lex.europa.eu/eli/test")
+        self.assertEqual(response.citations[0].page_span_scope, "section")
 
 
 if __name__ == "__main__":

@@ -1,12 +1,28 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import unittest
 
-from graphrag_engine.common.models import SectionRecord
+from graphrag_engine.common.models import DocumentRecord, SectionRecord
+from graphrag_engine.ingestion.parser import split_into_sections
 from graphrag_engine.ingestion.chunking import chunk_section
 
 
 class ChunkingTests(unittest.TestCase):
+    def test_chunk_page_spans_are_narrowed_only_when_unambiguous(self):
+        document = DocumentRecord(document_id="d", name="sample", source_path="fixture", checksum="x", page_count=2)
+        sections = split_into_sections(document, ["Article 6\nAlpha unique text.", "Beta unique text."])
+        chunks = chunk_section(sections[0], max_chunk_tokens=4, overlap=0)
+        alpha = next(chunk for chunk in chunks if "Alpha" in chunk.text)
+        beta = next(chunk for chunk in chunks if "Beta" in chunk.text)
+        self.assertEqual((alpha.page_start, alpha.page_end), (1, 1))
+        self.assertEqual((beta.page_start, beta.page_end), (2, 2))
+        self.assertEqual(beta.metadata["page_span_scope"], "chunk")
+        repeated = split_into_sections(document, ["Article 6\nRepeated.", "Repeated."])[0]
+        chunks = chunk_section(repeated, max_chunk_tokens=1, overlap=0)
+        duplicate = next(chunk for chunk in chunks if chunk.text == "Repeated.")
+        self.assertEqual((duplicate.page_start, duplicate.page_end), (1, 2))
+        self.assertEqual(duplicate.metadata["page_span_scope"], "section")
+
     def test_chunk_metadata_is_stable(self) -> None:
         section = SectionRecord(
             section_id="sec-1",
@@ -55,3 +71,4 @@ class ChunkingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -85,17 +85,31 @@ def split_into_sections(document: DocumentRecord, pages: list[str]) -> list[Sect
     sections: list[SectionRecord] = []
     current_title = "Preamble"
     current_lines: list[str] = []
+    current_line_pages: list[int] = []
     current_article: str | None = None
     current_page = 1
     start_page = 1
     last_content_page = 1
 
     def flush() -> None:
-        nonlocal current_lines, current_title, current_article, start_page, last_content_page
+        nonlocal current_lines, current_line_pages, current_title, current_article, start_page, last_content_page
         text = "\n".join(line for line in current_lines if line.strip()).strip()
         if not text:
             current_lines = []
+            current_line_pages = []
             return
+        # Ranges refer to whitespace-normalized section text, not raw PDF byte offsets.
+        page_ranges = []
+        offset = 0
+        for line, page in zip(current_lines, current_line_pages):
+            if offset:
+                offset += 1
+            end = offset + len(line)
+            if page_ranges and page_ranges[-1]["page"] == page:
+                page_ranges[-1]["end"] = end
+            else:
+                page_ranges.append({"page": page, "start": offset, "end": end})
+            offset = end
         section_id = stable_hash(f"{document.document_id}:{current_title}:{start_page}", prefix="sec")
         sections.append(
             SectionRecord(
@@ -106,9 +120,11 @@ def split_into_sections(document: DocumentRecord, pages: list[str]) -> list[Sect
                 page_start=start_page,
                 page_end=last_content_page,
                 text=text,
+                metadata={"normalized_page_ranges": page_ranges},
             )
         )
         current_lines = []
+        current_line_pages = []
 
     for page_number, page_text in enumerate(pages, start=1):
         current_page = page_number
@@ -123,6 +139,7 @@ def split_into_sections(document: DocumentRecord, pages: list[str]) -> list[Sect
                 current_article = current_title if current_title.lower().startswith("article") else None
                 start_page = page_number
             current_lines.append(line)
+            current_line_pages.append(page_number)
             last_content_page = page_number
 
     flush()

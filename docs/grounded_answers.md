@@ -12,7 +12,7 @@ The verifier uses the quantized ONNX export of [cross-encoder/nli-deberta-v3-sma
 
 After changing the parser, rebuild processed artifacts (`ingest`, `extract`, `build-graph`) before querying. Previously generated chunks and citations remain based on the old parser until rebuilt. Article headings ending with a semicolon are no longer interpreted as headings; not all PDF formatting and heading ambiguities are solved. Page spans remain section-level, not precise per-chunk spans.
 
-Source URLs and editions are attached only when the complete input file matches a known SHA-256; unknown files retain their hash without an asserted official edition. An original Official Journal text is not necessarily the current consolidated law. Citation page spans remain section-level.
+Source URLs and editions are attached only when the complete input file matches a known SHA-256; unknown files retain their hash without an asserted official edition. An original Official Journal text is not necessarily the current consolidated law. After re-ingestion, unambiguous exact chunk matches can have narrower page spans; ambiguous matches retain section-level spans. Text files may use synthetic page numbers.
 
 ## Multi-part questions
 

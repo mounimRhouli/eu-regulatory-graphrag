@@ -51,6 +51,7 @@ class AnswerGenerator:
                 snippet=hit.chunk.text[:280],
                 page_start=hit.chunk.page_start,
                 page_end=hit.chunk.page_end,
+                page_span_scope=hit.chunk.metadata.get("page_span_scope", "section"),
                 source_url=hit.document_metadata.get("source_url"),
                 source_edition=hit.document_metadata.get("edition"),
                 source_sha256=hit.document_metadata.get("source_sha256"),

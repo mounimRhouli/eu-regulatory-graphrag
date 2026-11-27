@@ -97,6 +97,7 @@ class Citation(BaseModel):
     source_url: str | None = None
     source_edition: str | None = None
     source_sha256: str | None = None
+    page_span_scope: str = "section"
     score_breakdown: dict[str, float] = Field(default_factory=dict)
 
 
