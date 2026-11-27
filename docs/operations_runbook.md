@@ -52,3 +52,7 @@ Watch these first:
 - corpus and graph quality still benefit from periodic extraction refinement
 
 For the optional Neo4j graph-traversal mode and its catalog synchronization requirement, see [retrieval.md](retrieval.md). The API key does not secure the Streamlit dashboard; secure that service separately before exposing it.
+
+## API request limits
+
+The API limits `/v1/` requests to 60 per minute per directly connected peer by default. Configure `GRAPH_RAG_API_RATE_LIMIT_PER_MINUTE`; set it to `0` to disable the local limiter. Health endpoints are not limited. The limit uses in-memory state per process, resets on restart, and intentionally ignores forwarded client headers. Behind a proxy all clients may appear as the proxy; with multiple workers each has a separate quota. For shared deployments use an authenticated gateway with distributed limits and trusted proxy configuration. This limiter does not provide user authentication or protect the Streamlit dashboard.

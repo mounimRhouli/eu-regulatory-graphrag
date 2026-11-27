@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import hmac
 import json
+import time
+from collections import deque
+from threading import Lock
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +15,7 @@ from graphrag_engine.runtime import GraphRAGRuntime
 
 try:
     from fastapi import Depends, FastAPI, Header, HTTPException
+    from fastapi.responses import JSONResponse
 except ImportError:  # pragma: no cover - optional dependency
     FastAPI = None
     Depends = None
@@ -85,6 +89,33 @@ def create_app(runtime: GraphRAGRuntime | None = None):
     if runtime.settings.env.strip().lower() in {"prod", "production"} and not runtime.settings.api_key.strip():
         raise RuntimeError("GRAPH_RAG_API_KEY is required in production mode")
     app = FastAPI(title="GraphRAG Engine", version="0.1.0")
+
+    limit = runtime.settings.api_rate_limit_per_minute
+    if limit < 0:
+        raise ValueError("API rate limit must be non-negative")
+    buckets: dict[str, deque[float]] = {}
+    bucket_lock = Lock()
+
+    @app.middleware("http")
+    async def rate_limit_requests(request, call_next):
+        if limit and request.url.path.startswith("/v1/"):
+            now = time.monotonic()
+            # Use the directly connected peer; forwarded headers are not trusted.
+            peer = request.client.host if request.client else "unknown"
+            with bucket_lock:
+                expired = [key for key, timestamps in buckets.items() if not timestamps or timestamps[-1] <= now - 60]
+                for key in expired:
+                    del buckets[key]
+                if peer not in buckets and len(buckets) >= 4096:
+                    return JSONResponse(status_code=429, content={"detail": "Rate limit capacity reached"}, headers={"Retry-After": "60"})
+                timestamps = buckets.setdefault(peer, deque())
+                while timestamps and timestamps[0] <= now - 60:
+                    timestamps.popleft()
+                if len(timestamps) >= limit:
+                    retry = max(1, int(60 - (now - timestamps[0])) + 1)
+                    return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded"}, headers={"Retry-After": str(retry)})
+                timestamps.append(now)
+        return await call_next(request)
 
     def require_api_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")) -> None:
         expected = runtime.settings.api_key.strip()

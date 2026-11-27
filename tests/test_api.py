@@ -32,6 +32,18 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(accepted.status_code, 200)
             self.assertEqual(accepted.json()["counts"]["documents"], 1)
 
+    def test_rate_limit_bounds_v1_requests_without_trusting_forwarded_headers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Settings(data_dir=tmp, model_backend="heuristic", api_key="secret", api_rate_limit_per_minute=2)
+            client = TestClient(create_app(GraphRAGRuntime(settings)))
+            for forwarded in ("192.0.2.1", "192.0.2.2"):
+                response = client.get("/v1/ingestion/jobs/missing", headers={"X-API-Key": "secret", "X-Forwarded-For": forwarded})
+                self.assertEqual(response.status_code, 404)
+            limited = client.get("/v1/ingestion/jobs/missing", headers={"X-API-Key": "secret", "X-Forwarded-For": "192.0.2.3"})
+            self.assertEqual(limited.status_code, 429)
+            self.assertIn("Retry-After", limited.headers)
+            self.assertEqual(client.get("/health/live").status_code, 200)
+
     def test_production_api_requires_key(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             runtime = GraphRAGRuntime(Settings(data_dir=tmp, model_backend="heuristic", env="production", api_key=""))
