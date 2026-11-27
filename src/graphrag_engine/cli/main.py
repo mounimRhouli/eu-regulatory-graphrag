@@ -23,6 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     query.add_argument("question", help="Question to answer")
     query.add_argument("--mode", default="hybrid", choices=["hybrid", "baseline", "hybrid_no_graph"])
     query.add_argument("--top-k", type=int, default=8)
+    query.add_argument("--as-of", help="Requested applicability date (YYYY-MM-DD); currently requires review")
 
     subparsers.add_parser("doctor", help="Show runtime configuration and backend status")
     evaluation = subparsers.add_parser("run-eval", help="Run provisional article retrieval evaluation")
@@ -58,7 +59,7 @@ def main() -> None:
 
     if args.command == "query":
         response = runtime.build_agent().run(
-            QueryRequest(question=args.question, retrieval_mode=args.mode, top_k=args.top_k)
+            QueryRequest(question=args.question, as_of_date=args.as_of, retrieval_mode=args.mode, top_k=args.top_k)
         )
         print(response.model_dump_json(indent=2))
         return

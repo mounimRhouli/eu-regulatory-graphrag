@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from .compat import BaseModel, ConfigDict, Field
@@ -126,6 +127,7 @@ class QueryRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     question: str
+    as_of_date: date | None = None
     retrieval_mode: str = "hybrid"
     debug: bool = False
     top_k: int = 8

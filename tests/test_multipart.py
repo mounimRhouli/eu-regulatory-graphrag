@@ -69,6 +69,26 @@ class MultipartTests(unittest.TestCase):
         self.assertIn("at most three", result.answer)
         self.assertEqual(retriever.questions, [])
 
+    def test_explicit_as_of_date_abstains_before_retrieval(self):
+        settings = Settings(agent_max_rewrites=0)
+        retriever = Retriever()
+        agent = GraphRAGAgent(settings, HeuristicLLMProvider(settings), retriever)
+        request = QueryRequest(question="What are the GDPR rules?", as_of_date="2025-01-01")
+        result = agent.run(request)
+        self.assertTrue(result.fallback_used)
+        self.assertIn("2025-01-01", result.answer)
+        self.assertEqual(result.trace[0]["status"], "applicability_unverified")
+        self.assertEqual(retriever.questions, [])
+        try:
+            graph = agent.build_langgraph()
+        except RuntimeError as exc:
+            if "not installed" in str(exc):
+                return
+            raise
+        result = graph.invoke({"request": request})["response"]
+        self.assertEqual(result.trace[0]["status"], "applicability_unverified")
+        self.assertEqual(retriever.questions, [])
+
     def test_langgraph_dispatches_the_same_multi_part_path(self):
         settings = Settings(agent_max_rewrites=0)
         agent = GraphRAGAgent(settings, HeuristicLLMProvider(settings), Retriever())

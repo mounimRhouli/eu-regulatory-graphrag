@@ -34,6 +34,13 @@ class GraphRAGAgent:
         self.generator = AnswerGenerator(provider, verifier=verifier)
 
     def run(self, request: QueryRequest) -> QueryResponse:
+        if request.as_of_date is not None:
+            return QueryResponse(
+                answer=f"The indexed source editions have not been verified for applicability on {request.as_of_date}. "
+                       "I cannot determine the law applicable on that date from this corpus.",
+                fallback_used=True,
+                trace=[{"step": "temporal_scope", "status": "applicability_unverified", "as_of_date": str(request.as_of_date)}],
+            )
         try:
             parts = split_question(request.question)
         except ValueError as exc:
@@ -177,6 +184,8 @@ class GraphRAGAgent:
         workflow.add_node("rewrite", rewrite)
         workflow.add_node("generate", generate)
         def dispatch(state: AgentState) -> str:
+            if state["request"].as_of_date is not None:
+                return "multipart"
             try:
                 return "multipart" if len(split_question(state["request"].question)) > 1 else "retrieve"
             except ValueError:
