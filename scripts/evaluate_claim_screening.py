@@ -4,10 +4,23 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import uuid
 from pathlib import Path
 
 from graphrag_engine.generation.verification import LocalNliVerifier, MODEL_ID, MODEL_REVISION
+
+
+def wilson_interval(successes: int, total: int) -> list[float] | None:
+    """Two-sided 95% Wilson interval for a binomial proportion."""
+    if not total:
+        return None
+    z = 1.959963984540054
+    proportion = successes / total
+    denominator = 1 + z * z / total
+    center = (proportion + z * z / (2 * total)) / denominator
+    margin = z * math.sqrt(proportion * (1 - proportion) / total + z * z / (4 * total * total)) / denominator
+    return [max(0.0, center - margin), min(1.0, center + margin)]
 
 
 def evaluate(payload: dict, verifier) -> dict:
@@ -16,7 +29,7 @@ def evaluate(payload: dict, verifier) -> dict:
     cases = payload.get("cases")
     if not isinstance(cases, list) or not cases:
         raise ValueError("At least one draft case is required")
-    results, seen = [], set()
+    results, seen, categories = [], set(), {}
     summary = {"supported_screened": 0, "supported_rejected": 0, "unsupported_screened": 0,
                "unsupported_accepted": 0, "unavailable": 0}
     for case in cases:
@@ -42,11 +55,24 @@ def evaluate(payload: dict, verifier) -> dict:
         else:
             summary["unsupported_screened"] += 1
             summary["unsupported_accepted"] += int(decision.status == "model_supported")
+        category = case.get("category", "unspecified")
+        if not isinstance(category, str) or not category.strip():
+            raise ValueError(f"Invalid category: {case_id}")
+        group = categories.setdefault(category, {"total": 0, "unavailable": 0, "unsupported_screened": 0, "unsupported_accepted": 0})
+        group["total"] += 1
+        group["unavailable"] += int(decision.status == "unavailable")
+        if label == "unsupported" and decision.status != "unavailable":
+            group["unsupported_screened"] += 1
+            group["unsupported_accepted"] += int(decision.status == "model_supported")
         results.append({"case_id": case_id, "provisional_label": label, "decision": decision.status,
                         "entailment_score": decision.entailment_score})
     denominator = summary["unsupported_screened"]
     summary["provisional_false_acceptance_rate"] = summary["unsupported_accepted"] / denominator if denominator else None
-    return {"review_status": "provisional_not_independently_reviewed", "summary": summary, "cases": results}
+    summary["provisional_false_acceptance_wilson_95"] = wilson_interval(summary["unsupported_accepted"], denominator)
+    supported = summary["supported_screened"]
+    summary["provisional_supported_rejection_rate"] = summary["supported_rejected"] / supported if supported else None
+    summary["unavailable_rate"] = summary["unavailable"] / len(cases)
+    return {"review_status": "provisional_not_independently_reviewed", "summary": summary, "categories": categories, "cases": results}
 
 
 def main() -> None:

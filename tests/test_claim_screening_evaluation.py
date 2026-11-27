@@ -21,6 +21,11 @@ class ClaimScreeningEvaluationTests(unittest.TestCase):
         self.assertEqual(result["summary"]["provisional_false_acceptance_rate"], 0.5)
         self.assertEqual(result["summary"]["unavailable"], 1)
         self.assertEqual(result["summary"]["supported_rejected"], 1)
+        self.assertEqual(result["summary"]["unavailable_rate"], 0.25)
+        interval = result["summary"]["provisional_false_acceptance_wilson_95"]
+        self.assertLess(interval[0], 0.5)
+        self.assertGreater(interval[1], 0.5)
+        self.assertEqual(result["categories"]["unspecified"]["unsupported_accepted"], 1)
 
     def test_duplicate_cases_and_misrepresented_review_status_rejected(self):
         row = case("a", "supported", "model_supported")
