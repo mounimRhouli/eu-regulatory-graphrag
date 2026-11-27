@@ -11,6 +11,7 @@ from graphrag_engine.common.providers import LLMProvider, tokenize
 from graphrag_engine.common.settings import Settings
 
 from .fusion import reciprocal_rank_fusion
+from .embedding_cache import embed_catalog
 
 try:
     from neo4j import GraphDatabase
@@ -147,10 +148,7 @@ class HybridRetriever:
         frequencies = Counter(token for tokens in self.chunk_tokens.values() for token in tokens)
         self.token_idf = {token: math.log((len(self.chunk_tokens) + 1) / (count + 1)) + 1.0
                           for token, count in frequencies.items()}
-        self.embeddings = {
-            chunk_id: provider.embed_text(chunk.text)
-            for chunk_id, chunk in self.chunk_by_id.items()
-        }
+        self.embeddings = embed_catalog(self.chunk_by_id, provider, settings)
 
     def retrieve(self, question: str, *, top_k: int | None = None, mode: str = "hybrid") -> list[RetrievalHit]:
         if mode not in {"baseline", "hybrid", "hybrid_no_graph"}:

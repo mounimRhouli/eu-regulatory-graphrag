@@ -40,6 +40,7 @@ class Settings(BaseModel):
     max_chunk_tokens: int = 450
     chunk_overlap: int = 80
     vector_dimension: int = 64
+    embedding_cache_revision: str = ""
     default_retrieval_k: int = 8
     agent_max_rewrites: int = 2
     agent_max_graph_hops: int = 2
@@ -120,6 +121,7 @@ class Settings(BaseModel):
             max_chunk_tokens=int(get("GRAPH_RAG_MAX_CHUNK_TOKENS", "450")),
             chunk_overlap=int(get("GRAPH_RAG_CHUNK_OVERLAP", "80")),
             vector_dimension=int(get("GRAPH_RAG_VECTOR_DIMENSION", "64")),
+            embedding_cache_revision=get("GRAPH_RAG_EMBEDDING_CACHE_REVISION", ""),
             default_retrieval_k=int(get("GRAPH_RAG_DEFAULT_RETRIEVAL_K", "8")),
             agent_max_rewrites=int(get("GRAPH_RAG_AGENT_MAX_REWRITES", "2")),
             agent_max_graph_hops=int(get("GRAPH_RAG_AGENT_MAX_GRAPH_HOPS", "2")),
