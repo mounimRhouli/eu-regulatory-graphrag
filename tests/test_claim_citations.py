@@ -23,6 +23,7 @@ class ClaimCitationTests(unittest.TestCase):
         self.assertEqual(result.claims[0].citation_ids, ["c1"])
         self.assertIn(result.claims[0].supporting_quote, item.chunk.text)
         self.assertEqual(result.claims[0].support_status, "extractive_quote")
+        self.assertIn("applicability dates have not been checked", result.answer)
 
     def test_insufficient_evidence_does_not_invent_answer(self):
         item = hit("The controller is responsible for personal data processing.")

@@ -128,6 +128,8 @@ class AnswerGenerator:
                 if not fallback and any(not key.endswith("_model_supported") for key in outcomes):
                     answer += "Some proposed claims were withheld because screening did not support them.\n"
                 answer += "\n".join(f"- {claim.text} [{', '.join(claim.citation_ids)}]" for claim in claims)
+                answer += ("\n\nSource versions and applicability dates have not been checked against amendments; "
+                           "these excerpts may not reflect the law applicable on the date requested.")
             else:
                 fallback = True
         else:
