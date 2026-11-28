@@ -93,7 +93,7 @@ class MultipartTests(unittest.TestCase):
         settings = Settings(agent_max_rewrites=0)
         retriever = Retriever()
         agent = GraphRAGAgent(settings, HeuristicLLMProvider(settings), retriever)
-        for question in ("What is the law as of 2025?", "What are the current GDPR requirements?"):
+        for question in ("What is the law as of 2025?", "What are the current GDPR requirements?", "What GDPR rules applied in 2025?", "What applied before 2024?"):
             result = agent.run(QueryRequest(question=question))
             self.assertTrue(result.fallback_used)
             self.assertEqual(result.trace[0]["status"], "applicability_unverified")

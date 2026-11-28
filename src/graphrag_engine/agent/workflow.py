@@ -20,8 +20,11 @@ except ImportError:  # pragma: no cover - optional dependency
 _TEMPORAL_CUE = re.compile(r"\b(?:as\s+of|as\s+at|currently|today|current\s+(?:(?:gdpr|dsa|ai\s+act)\s+)?(?:law|legislation|rules|requirements)|in\s+force)\b", re.IGNORECASE)
 
 
+_DATED_CUE = re.compile(r"\b(?:in|during|before|after|since|by|from|on)\s+(?:the\s+year\s+)?(?:19|20)\d{2}\b", re.IGNORECASE)
+
+
 def _requests_temporal_applicability(request: QueryRequest) -> bool:
-    return request.as_of_date is not None or bool(_TEMPORAL_CUE.search(request.question))
+    return request.as_of_date is not None or bool(_TEMPORAL_CUE.search(request.question) or _DATED_CUE.search(request.question))
 
 
 class AgentState(TypedDict, total=False):
