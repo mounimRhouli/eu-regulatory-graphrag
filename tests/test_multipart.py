@@ -49,6 +49,22 @@ class MultipartTests(unittest.TestCase):
         self.assertEqual([c.citation_ids for c in result.coverage], [["access"], ["rectify"]])
         self.assertTrue({"access", "rectify"}.issubset({c.chunk_id for c in result.citations}))
 
+    def test_single_question_has_coverage_and_citation(self):
+        settings = Settings(agent_max_rewrites=0)
+        agent = GraphRAGAgent(settings, HeuristicLLMProvider(settings), Retriever())
+        request = QueryRequest(question="What is the right of access under GDPR?")
+        result = agent.run(request)
+        self.assertEqual(result.coverage[0].status, "source_excerpt")
+        self.assertEqual(result.coverage[0].citation_ids, ["access"])
+        try:
+            graph = agent.build_langgraph()
+        except RuntimeError as exc:
+            if "not installed" in str(exc):
+                return
+            raise
+        result = graph.invoke({"request": request})["response"]
+        self.assertEqual(result.coverage[0].citation_ids, ["access"])
+
     def test_missing_part_is_explicitly_reported(self):
         settings = Settings(agent_max_rewrites=0)
         result = GraphRAGAgent(settings, HeuristicLLMProvider(settings), Retriever(True)).run(QueryRequest(question=self.question))

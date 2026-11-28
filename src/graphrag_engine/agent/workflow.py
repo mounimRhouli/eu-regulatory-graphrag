@@ -24,7 +24,17 @@ _DATED_CUE = re.compile(r"\b(?:in|during|before|after|since|by|from|on)\s+(?:the
 
 
 def _requests_temporal_applicability(request: QueryRequest) -> bool:
-    return request.as_of_date is not None or bool(_TEMPORAL_CUE.search(request.question) or _DATED_CUE.search(request.question))
+    legal_context = re.search(r"\b(?:gdpr|dsa|ai\s+act|law|legal|regulation|legislation|rules?|appli(?:es|ed|cable))\b", request.question, re.IGNORECASE)
+    return request.as_of_date is not None or bool(_TEMPORAL_CUE.search(request.question) or (_DATED_CUE.search(request.question) and legal_context))
+
+
+def _single_coverage(response: QueryResponse, question: str) -> QueryResponse:
+    """Describe evidence returned, without asserting legal completeness."""
+    citation_ids = list(dict.fromkeys(cid for claim in response.claims for cid in claim.citation_ids))
+    status = ("model_screened_claim" if any(c.support_status == "model_supported" for c in response.claims)
+              else "source_excerpt" if response.claims else "insufficient_evidence")
+    response.coverage = [QuestionCoverage(part_id="part-1", question=question, status=status, citation_ids=citation_ids)]
+    return response
 
 
 class AgentState(TypedDict, total=False):
@@ -60,7 +70,7 @@ class GraphRAGAgent:
             return QueryResponse(answer=str(exc), fallback_used=True,
                                  trace=[{"step": "question_decomposition", "status": "clarification_required"}])
         if len(parts) == 1:
-            return self._run_single(request)
+            return _single_coverage(self._run_single(request), request.question)
 
         responses = [self._run_single(request.model_copy(update={"question": part}), max_fallback_excerpts=1) for part in parts]
         coverage, claims, traces, paths, chunks, chunk_ids = [], [], [], [], [], set()
@@ -185,12 +195,12 @@ class GraphRAGAgent:
             return state
 
         def generate(state: AgentState) -> AgentState:
-            state["response"] = self.generator.generate(
+            state["response"] = _single_coverage(self.generator.generate(
                 state["request"].question,
                 state.get("hits", []),
                 state.get("trace", []),
                 sufficient=bool(state.get("sufficient", False)),
-            )
+            ), state["request"].question)
             return state
 
         workflow.add_node("retrieve", retrieve)
