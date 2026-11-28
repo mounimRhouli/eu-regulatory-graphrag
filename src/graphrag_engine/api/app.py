@@ -70,6 +70,8 @@ def _runtime_warnings(runtime: GraphRAGRuntime) -> list[str]:
         warnings.append("Default Neo4j password is still configured.")
     if not runtime.settings.api_key.strip():
         warnings.append("API key protection is disabled for /v1 endpoints.")
+    if not runtime.settings.admin_api_key.strip():
+        warnings.append("Separate admin API key protection is disabled.")
     if runtime.settings.model_backend == "local" and runtime.provider.describe().get("effective_embedding_backend") == "heuristic":
         warnings.append("Local embedding dependencies are unavailable; heuristic embeddings are active.")
     if runtime.settings.model_backend in {"anthropic", "gemini", "openai"}:
@@ -88,6 +90,10 @@ def create_app(runtime: GraphRAGRuntime | None = None):
     runtime = runtime or GraphRAGRuntime()
     if runtime.settings.env.strip().lower() in {"prod", "production"} and not runtime.settings.api_key.strip():
         raise RuntimeError("GRAPH_RAG_API_KEY is required in production mode")
+    if runtime.settings.env.strip().lower() in {"prod", "production"}:
+        admin = runtime.settings.admin_api_key.strip()
+        if not admin or hmac.compare_digest(admin.encode("utf-8"), runtime.settings.api_key.strip().encode("utf-8")):
+            raise RuntimeError("A distinct GRAPH_RAG_ADMIN_API_KEY is required in production mode")
     app = FastAPI(title="GraphRAG Engine", version="0.1.0")
 
     limit = runtime.settings.api_rate_limit_per_minute
@@ -124,6 +130,14 @@ def create_app(runtime: GraphRAGRuntime | None = None):
         if x_api_key is None or not hmac.compare_digest(x_api_key.encode("utf-8"), expected.encode("utf-8")):
             raise HTTPException(status_code=401, detail="Missing or invalid API key")
 
+    def require_admin_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")) -> None:
+        expected = runtime.settings.admin_api_key.strip()
+        if not expected:
+            require_api_key(x_api_key)
+            return
+        if x_api_key is None or not hmac.compare_digest(x_api_key.encode("utf-8"), expected.encode("utf-8")):
+            raise HTTPException(status_code=403, detail="Missing or invalid admin API key")
+
     @app.get("/health/live")
     def health_live() -> dict[str, str]:
         return {"status": "ok"}
@@ -147,7 +161,7 @@ def create_app(runtime: GraphRAGRuntime | None = None):
         return health_ready()
 
     @app.post("/v1/ingestion/jobs")
-    def create_ingestion_job(payload: IngestionRequest, _: None = Depends(require_api_key)) -> dict:
+    def create_ingestion_job(payload: IngestionRequest, _: None = Depends(require_admin_key)) -> dict:
         root = runtime.settings.raw_data_path.resolve()
         paths = []
         for item in payload.source_paths:
@@ -170,7 +184,7 @@ def create_app(runtime: GraphRAGRuntime | None = None):
         return runtime.build_agent().run(payload).model_dump()
 
     @app.post("/v1/evaluations/run")
-    def run_evaluation(_: None = Depends(require_api_key)) -> dict:
+    def run_evaluation(_: None = Depends(require_admin_key)) -> dict:
         return runtime.build_evaluator().run().model_dump()
 
     @app.get("/v1/evaluations/{run_id}")

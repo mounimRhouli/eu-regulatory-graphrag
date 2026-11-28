@@ -50,6 +50,23 @@ class ApiTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "API_KEY"):
                 create_app(runtime)
 
+    def test_production_requires_distinct_admin_key(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for admin in ("", "query-key"):
+                settings = Settings(data_dir=tmp, model_backend="heuristic", env="production", api_key="query-key", admin_api_key=admin)
+                with self.assertRaisesRegex(RuntimeError, "ADMIN_API_KEY"):
+                    create_app(GraphRAGRuntime(settings))
+
+    def test_admin_key_required_for_mutations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Settings(data_dir=tmp, model_backend="heuristic", env="production", api_key="query-key", admin_api_key="admin-key")
+            client = TestClient(create_app(GraphRAGRuntime(settings)))
+            path = "/v1/ingestion/jobs"
+            self.assertEqual(client.post(path, json={"source_paths": []}, headers={"X-API-Key": "query-key"}).status_code, 403)
+            # Use a deliberately invalid path to check authorization without changing artifacts.
+            self.assertEqual(client.post(path, json={"source_paths": ["missing.pdf"]}, headers={"X-API-Key": "admin-key"}).status_code, 400)
+            self.assertEqual(client.get("/v1/ingestion/jobs/missing", headers={"X-API-Key": "query-key"}).status_code, 404)
+
     def test_health_and_status_endpoints(self) -> None:
         tmp = Path.cwd() / "data" / "cache" / "test_api_case"
         if tmp.exists():

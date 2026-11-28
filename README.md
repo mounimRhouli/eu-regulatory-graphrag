@@ -426,12 +426,13 @@ GRAPH_RAG_NEO4J_URI=bolt://localhost:7687
 GRAPH_RAG_NEO4J_USER=neo4j
 GRAPH_RAG_NEO4J_PASSWORD=<set-a-strong-password>
 GRAPH_RAG_API_KEY=
+GRAPH_RAG_ADMIN_API_KEY=
 ```
 
 Notes:
 
 - Set a strong `GRAPH_RAG_NEO4J_PASSWORD` in `.env` before starting Compose. For an existing Neo4j data volume, changing `.env` alone does not change the database password; update the existing Neo4j credentials separately.
-- `GRAPH_RAG_API_KEY` is optional in development and required in production for `/v1/*` API protection.
+- `GRAPH_RAG_API_KEY` is optional in development; production requires it and a distinct `GRAPH_RAG_ADMIN_API_KEY`. The admin key authorizes ingestion and evaluation runs. Protect the dashboard separately.
 - If you do not have OpenAI, Anthropic, or Gemini keys, the local backend is enough to run the project.
 - The host machine should keep `GRAPH_RAG_NEO4J_URI=bolt://localhost:7687`.
 - Docker automatically overrides that to `bolt://neo4j:7687` for container-to-container traffic.

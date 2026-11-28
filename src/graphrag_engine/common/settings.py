@@ -12,6 +12,7 @@ class Settings(BaseModel):
     data_dir: str = "./data"
     log_level: str = "INFO"
     api_key: str = ""
+    admin_api_key: str = ""
     api_rate_limit_per_minute: int = 60
     model_backend: str = "local"
     openai_api_key: str = ""
@@ -91,6 +92,7 @@ class Settings(BaseModel):
             data_dir=get("GRAPH_RAG_DATA_DIR", "./data"),
             log_level=get("GRAPH_RAG_LOG_LEVEL", "INFO"),
             api_key=get("GRAPH_RAG_API_KEY", ""),
+            admin_api_key=get("GRAPH_RAG_ADMIN_API_KEY", ""),
             api_rate_limit_per_minute=int(get("GRAPH_RAG_API_RATE_LIMIT_PER_MINUTE", "60")),
             model_backend=get("GRAPH_RAG_MODEL_BACKEND", "local"),
             openai_api_key=get("GRAPH_RAG_OPENAI_API_KEY", ""),
