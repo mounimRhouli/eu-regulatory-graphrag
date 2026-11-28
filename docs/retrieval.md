@@ -30,3 +30,9 @@ On 27 November 2026 a local heuristic-provider run (`eval_4baa12d08e4c4ef3b62eb7
 Set `GRAPH_RAG_EMBEDDING_CACHE_REVISION` to an immutable model revision or deployment fingerprint to enable caching corpus embeddings under `data/cache/embeddings/`. The cache key combines this revision, hashed provider description and configuration, and the source text hash; changed text, provider configuration or revision produces new entries. Query embeddings are not cached. Invalid cache files are recomputed.
 
 The operator must change the revision whenever model weights, preprocessing, a remote deployment, or embedding behavior changes; provider model names alone can be mutable. The project cannot independently verify that a remote model is immutable. Cached vectors can reveal information about source documents and are not authenticated or encrypted: restrict access and remove the cache when no longer needed. Cache files are ignored by Git.
+
+## Rebuilt local corpus and integration check
+
+On 28 November 2026 the three original PDFs were re-ingested and the local catalog rebuilt with the page-range metadata (3 documents, 1,075 chunks). Existing generated artifacts were backed up locally before rebuilding. A GDPR Article 16 query returned an Article 16 candidate with chunk-level page span 43?43. The Neo4j integration test also passed against a separate disposable `neo4j:5.25-community` container. The rebuilt catalog was not loaded into the project's Neo4j database; rebuild the database before choosing its graph backend.
+
+A new heuristic-provider development run (`eval_dc566b677ee2475e92d1be79a1876ce9`) yielded article recall at five of 0.2222 for vector-only, and 1.0 for each hybrid variant, on the same nine answerable tuned cases. These figures are provisional and do not establish graph benefit or legal accuracy. The test split was not run.
